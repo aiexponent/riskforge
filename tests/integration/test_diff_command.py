@@ -42,7 +42,7 @@ def test_diff_shows_a_residual_change_between_two_exports(tmp_path: Path) -> Non
     mitigate = run_rf(
         ["risk", "mitigate", sid, item["id"][:8], "-m", "Block release above a 0.10 parity gap"]
         + ["-c", "preventive", "--owner", "ML team", "--by", "Jane Doe, Head of AI"]
-        + ["--residual-likelihood", "1", "--residual-severity", "2"]
+        + ["--status", "implemented", "--residual-likelihood", "1", "--residual-severity", "2"]
         + ["--project-dir", str(tmp_path)]
     )
     assert mitigate.returncode == 0, mitigate.output

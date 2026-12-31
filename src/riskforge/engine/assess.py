@@ -110,7 +110,35 @@ class AnswerPlan:
     outside_dimensions: tuple[str, ...]
 
 
-def _did_you_mean(word: str, known: list[str]) -> str:
+_SHOWN_LENGTH = 60
+
+
+def _name(key: Any) -> str:
+    """A key of the answers document as a message shows it: one line, cut when long.
+
+    The file is the user's, but a message must not carry its line breaks or a value
+    of any size onto the terminal.
+    """
+    text = " ".join(key.split()) if isinstance(key, str) else _value(key)
+    return text if len(text) <= _SHOWN_LENGTH else f"{text[:_SHOWN_LENGTH]}..."
+
+
+def _value(value: Any) -> str:
+    """A value of the answers document as a message shows it; a container by its kind only."""
+    if isinstance(value, dict):
+        return "a mapping"
+    if isinstance(value, list | tuple | set):
+        return "a list"
+    try:
+        text = repr(value)
+    except ValueError:  # an integer too long to print
+        return "a very large number"
+    return text if len(text) <= _SHOWN_LENGTH else f"{text[:_SHOWN_LENGTH]}..."
+
+
+def _did_you_mean(word: Any, known: list[str]) -> str:
+    if not isinstance(word, str) or len(word) > _SHOWN_LENGTH:
+        return ""
     close = difflib.get_close_matches(word, known, n=1)
     return f" (did you mean '{close[0]}'?)" if close else ""
 
@@ -122,17 +150,16 @@ def _answer_problem(qid: str, answer: Any) -> str | None:
     for key in answer:
         if key not in ANSWER_KEYS:
             return (
-                f"Answer for {qid} has unknown key '{key}'"
-                f"{_did_you_mean(str(key), list(ANSWER_KEYS))}; "
+                f"Answer for {qid} has unknown key '{_name(key)}'"
+                f"{_did_you_mean(key, list(ANSWER_KEYS))}; "
                 "the keys are applies, likelihood and severity."
             )
     if "applies" not in answer:
         return f"Answer for {qid} has no applies (use yes, no, unknown, or skip)."
     if _applies(answer["applies"]) is None:
-        return (
-            f"Answer for {qid} has invalid applies '{answer['applies']}' "
-            "(use yes, no, unknown, or skip)."
-        )
+        shown = answer["applies"]
+        shown = f"'{_name(shown)}'" if isinstance(shown, str) else _value(shown)
+        return f"Answer for {qid} has invalid applies {shown} (use yes, no, unknown, or skip)."
     if _applies(answer["applies"]) != "yes":
         return None
     if "likelihood" not in answer or "severity" not in answer:
@@ -140,7 +167,8 @@ def _answer_problem(qid: str, answer: Any) -> str | None:
     for name in ("likelihood", "severity"):
         value = answer[name]
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 5:
-            return f"Answer for {qid} has {name} {value!r}; use a whole number from 1 to 5."
+            shown = _value(value)
+            return f"Answer for {qid} has {name} {shown}; use a whole number from 1 to 5."
     return None
 
 
@@ -241,13 +269,15 @@ class AssessEngine:
         for key in document:
             if key not in DOCUMENT_KEYS:
                 problems.append(
-                    f"The answers file has unknown key '{key}' at the top level"
-                    f"{_did_you_mean(str(key), list(DOCUMENT_KEYS))}; "
+                    f"The answers file has unknown key '{_name(key)}' at the top level"
+                    f"{_did_you_mean(key, list(DOCUMENT_KEYS))}; "
                     "the keys are add_patterns and answers."
                 )
         add_patterns = document.get("add_patterns", True)
         if not isinstance(add_patterns, bool):
-            problems.append(f"add_patterns is {add_patterns!r}; use true or false, without quotes.")
+            problems.append(
+                f"add_patterns is {_value(add_patterns)}; use true or false, without quotes."
+            )
         answers = document.get("answers")
         if answers is None:
             answers = {}
@@ -262,10 +292,10 @@ class AssessEngine:
             if question.get("id")
         }
         for qid, answer in answers.items():
-            if qid not in bank:
+            if not isinstance(qid, str) or qid not in bank:
                 problems.append(
-                    f"{qid} is not a question id in the question bank"
-                    f"{_did_you_mean(str(qid), list(bank))}."
+                    f"{_name(qid)} is not a question id in the question bank"
+                    f"{_did_you_mean(qid, list(bank))}."
                 )
                 continue
             problem = _answer_problem(qid, answer)

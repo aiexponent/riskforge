@@ -104,12 +104,18 @@ def test_init_with_unknown_category(tmp_path: Path) -> None:
 
 
 def test_second_init(tmp_path: Path) -> None:
-    _init(tmp_path)
+    sid = _init(tmp_path)
+    (tmp_path / ".riskforge" / "systems" / ".DS_Store").write_bytes(b"")  # not a system
     result = run_rf(
         ["init", "-n", "Y", "-s", "1", "-p", "p", "--provider", "P"]
         + ["--project-dir", str(tmp_path)]
     )
     _assert_clean(result, 3, "already exists")
+    # Finding of the 2.1.0 independent review: the message told the user to delete the
+    # project, and with it the audit log.
+    assert "Delete" not in result.output and "delete" not in result.output
+    assert f"Its system id is {sid}." in " ".join(result.output.split())
+    assert "another --project-dir" in " ".join(result.output.split())
 
 
 def _snapshot(directory: Path) -> dict[str, tuple[int, bytes]]:
