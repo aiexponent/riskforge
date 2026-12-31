@@ -277,7 +277,7 @@ The system record `riskforge init` writes to `.riskforge/systems/<system-id>/sys
 after `riskforge system classify --confirm`.
 
 ```yaml
-id: 4025c276-4187-40a4-afd7-2cba05179e06
+id: dd19e7ed-1927-4185-beae-a4cb1593ceb0
 name: Loan Scoring Model
 version: '2.1'
 purpose: Automated credit scoring for retail loan applications.
@@ -289,7 +289,7 @@ annex_iii_category: essential_services
 annex_iii_self_classification_documented: true
 provider_name: Acme Financial Services
 provider_contact: ''
-created_at: '2026-11-06T18:45:17.298916Z'
+created_at: '2026-12-31T14:33:00.962525Z'
 schema_version: 1.0.0
 ```
 </details>
@@ -306,12 +306,12 @@ its digest, signature, chain proof and receipt verify.
 
 ```json
 {
-  "id": "9f28cb77-f813-47a7-9d82-158070224df8",
+  "id": "e79978e4-4d0f-41b1-9ce5-daa2348c4cdf",
   "rmf_schema_version": "1.2.0",
   "register": {
-    "id": "f6658613-58cc-472b-a73e-78119feb42f3",
+    "id": "4f85c616-61dd-4550-833a-383706eb864b",
     "system": {
-      "id": "4025c276-4187-40a4-afd7-2cba05179e06",
+      "id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
       "name": "Loan Scoring Model",
       "version": "2.1",
       "purpose": "Automated credit scoring for retail loan applications.",
@@ -323,12 +323,12 @@ its digest, signature, chain proof and receipt verify.
       "annex_iii_self_classification_documented": true,
       "provider_name": "Acme Financial Services",
       "provider_contact": "",
-      "created_at": "2026-11-06T18:45:17.298916Z",
+      "created_at": "2026-12-31T14:33:00.962525Z",
       "schema_version": "1.0.0"
     },
     "items": [
       {
-        "id": "8b4374d7-a5f0-482e-af09-1563954e6c4b",
+        "id": "fff48185-f435-4fc1-971d-014673b15df2",
         "dimension": "discrimination",
         "title": "Training data not audited for representation imbalance across protected groups",
         "description": "Question DI-001: Has the training dataset been audited for representation imbalances across protected characteristics (gender, ethnicity, age, disability)? Biased training data produces biased outputs. Article 10(2)(f) requires data governance measures to address biases.",
@@ -341,7 +341,7 @@ its digest, signature, chain proof and receipt verify.
         "accepted": true,
         "acceptance_rationale": "Residual within appetite after documented controls.",
         "accepted_by": "Alice Chen, AI Governance Lead",
-        "identified_at": "2026-11-06T18:45:18.149116Z",
+        "identified_at": "2026-12-31T14:33:01.277897Z",
         "article_refs": [
           "Art.10(2)(f)",
           "Art.9(2)(a)"
@@ -367,14 +367,14 @@ its digest, signature, chain proof and receipt verify.
     "risk_appetite_threshold": 9,
     "assessor_name": "Alice Chen",
     "assessor_role": "AI Governance Lead",
-    "assessment_date": "2026-11-06T18:45:18.101035Z",
-    "review_date": "2027-11-06T18:45:18.101035Z",
+    "assessment_date": "2026-12-31T14:33:01.283872Z",
+    "review_date": "2027-12-31T14:33:01.283872Z",
     "question_bank_version": "1.0.0",
     "schema_version": "1.0.0",
     "test_requirements": [
       {
-        "id": "7ea74a8a-e960-5a00-9917-c123806e4a3c",
-        "risk_item_id": "8b4374d7-a5f0-482e-af09-1563954e6c4b",
+        "id": "96b6a869-bfa2-500d-8ffd-216cc7fc47e0",
+        "risk_item_id": "fff48185-f435-4fc1-971d-014673b15df2",
         "description": "Risk: Training data not audited for representation imbalance across protected groups. Measure: Largest gap between a protected group's share of the training data and its share of the people the system serves. Set the threshold before testing, appropriate to the intended purpose.",
         "metric_type": "representation_gap",
         "threshold_range": "set by the provider before testing",
@@ -385,8 +385,8 @@ its digest, signature, chain proof and receipt verify.
   },
   "test_requirements": [
     {
-      "id": "7ea74a8a-e960-5a00-9917-c123806e4a3c",
-      "risk_item_id": "8b4374d7-a5f0-482e-af09-1563954e6c4b",
+      "id": "96b6a869-bfa2-500d-8ffd-216cc7fc47e0",
+      "risk_item_id": "fff48185-f435-4fc1-971d-014673b15df2",
       "description": "Risk: Training data not audited for representation imbalance across protected groups. Measure: Largest gap between a protected group's share of the training data and its share of the people the system serves. Set the threshold before testing, appropriate to the intended purpose.",
       "metric_type": "representation_gap",
       "threshold_range": "set by the provider before testing",
@@ -398,7 +398,7 @@ its digest, signature, chain proof and receipt verify.
     {
       "article_ref": "Art.10(2)(f)",
       "risk_item_ids": [
-        "8b4374d7-a5f0-482e-af09-1563954e6c4b"
+        "fff48185-f435-4fc1-971d-014673b15df2"
       ],
       "nist_rmf_ref": "MEASURE 2.11",
       "iso42001_ref": "Annex A.7",
@@ -412,7 +412,7 @@ its digest, signature, chain proof and receipt verify.
     {
       "article_ref": "Art.9(2)(a)",
       "risk_item_ids": [
-        "8b4374d7-a5f0-482e-af09-1563954e6c4b"
+        "fff48185-f435-4fc1-971d-014673b15df2"
       ],
       "nist_rmf_ref": "MEASURE 2.11",
       "iso42001_ref": "Annex A.7",
@@ -424,9 +424,9 @@ its digest, signature, chain proof and receipt verify.
       ]
     }
   ],
-  "generated_at": "2026-11-06T18:45:19.872496Z",
-  "sha256_hash": "213541515f758438390f0624dae2f0a9118fc3f26f2bc7532c7367c842e04561",
-  "disclosure": "This document was produced using RiskForge v2.1.0, question bank version 1.0.0. It represents the team's documented risk assessment and has not been reviewed by a qualified legal professional. It does not constitute legal advice under the EU AI Act or any other regulation.",
+  "generated_at": "2026-12-31T14:33:02.084470Z",
+  "sha256_hash": "b0fd25f5287509a439a84313cd6220433faac771fe0f190d957745b5648f1af6",
+  "disclosure": "This document was produced using RiskForge v2.1.1, question bank version 1.0.0. It represents the team's documented risk assessment and has not been reviewed by a qualified legal professional. It does not constitute legal advice under the EU AI Act or any other regulation.",
   "validation": {
     "status": "FAIL",
     "gates": [
@@ -434,7 +434,7 @@ its digest, signature, chain proof and receipt verify.
         "gate_id": "G1",
         "description": "All 8 risk dimensions have entries",
         "status": "FAIL",
-        "details": "Missing: data_governance, fundamental_rights, health_safety, human_oversight, privacy, robustness, transparency. Add a risk item for each: `riskforge assess 4025c276-4187-40a4-afd7-2cba05179e06 -a NAME -r ROLE --dimension <dimension>`."
+        "details": "Missing: data_governance, fundamental_rights, health_safety, human_oversight, privacy, robustness, transparency. Add a risk item for each: `riskforge assess dd19e7ed-1927-4185-beae-a4cb1593ceb0 -a NAME -r ROLE --dimension <dimension>`."
       },
       {
         "gate_id": "G2",
@@ -483,17 +483,17 @@ its digest, signature, chain proof and receipt verify.
   "signoffs": [],
   "signatures": [
     {
-      "key_id": "ed25519:50f423a680c50fa2",
+      "key_id": "ed25519:ce3703d7c67b5e0b",
       "algorithm": "ed25519",
-      "signed_at": "2026-11-06T18:45:19.873155Z",
-      "signature": "uO6mXM7cOb8125qwhMDe3slGKisLLzRiC08mX1q3huKWuhnfDLYbJHtJsoQlAFDezz8Z6oHQKhhHKfvfJjYjAA=="
+      "signed_at": "2026-12-31T14:33:02.084957Z",
+      "signature": "OJfnh0aa3BnfMHy9EQcwr/Ih17RylBVzcBek/ZR2dSNZ62To00RD0u0Ftk0ZvdIHp8mc451iZ8Cisog726t4Cg=="
     }
   ],
   "public_keys": [
     {
-      "key_id": "ed25519:50f423a680c50fa2",
+      "key_id": "ed25519:ce3703d7c67b5e0b",
       "algorithm": "ed25519",
-      "public_key": "Bmd02Ci3AGMs/RoVTdUmwv4vpHZZMmumxNcAVPOi8a4="
+      "public_key": "8O3SqmrpxSQRTD+kgVCrjZ/O+zZAfgUlorDHWgvt+5A="
     }
   ],
   "chain_proof": {
@@ -502,122 +502,122 @@ its digest, signature, chain proof and receipt verify.
       {
         "seq": 0,
         "event": "system.created",
-        "timestamp": "2026-11-06T18:45:17.311338Z",
+        "timestamp": "2026-12-31T14:33:00.974880Z",
         "actor": {
           "type": "human",
           "identity": "cli"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
           "name": "Loan Scoring Model",
           "version": "2.1",
           "annex_iii_category": "essential_services"
         },
         "prev_hash": "0000000000",
-        "entry_hash": "bdc959d9421156044b127d45ec472ecf87610725f057c3ff428a68c677461edb"
+        "entry_hash": "04ccd90ad953b4db47641caf178be3dc75724af8a5684d057f458839149a5e8d"
       },
       {
         "seq": 1,
         "event": "system.classified",
-        "timestamp": "2026-11-06T18:45:17.717502Z",
+        "timestamp": "2026-12-31T14:33:01.121072Z",
         "actor": {
           "type": "human",
           "identity": "cli"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
           "annex_iii_self_classification_documented": true,
           "annex_iii_category": "essential_services"
         },
-        "prev_hash": "bdc959d9421156044b127d45ec472ecf87610725f057c3ff428a68c677461edb",
-        "entry_hash": "f38e4cd2c2a261fc6738f12af82b7f24b44815bf1687d70878ded7b7281af284"
+        "prev_hash": "04ccd90ad953b4db47641caf178be3dc75724af8a5684d057f458839149a5e8d",
+        "entry_hash": "e46a292218a32bcc9dee5e40e4849534195f9816f265eece404d2e60d2444883"
       },
       {
         "seq": 2,
         "event": "register.created",
-        "timestamp": "2026-11-06T18:45:18.117937Z",
+        "timestamp": "2026-12-31T14:33:01.285875Z",
         "actor": {
           "type": "human",
           "identity": "Alice Chen"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
           "assessor_name": "Alice Chen",
           "assessor_role": "AI Governance Lead",
-          "review_date": "2027-11-06T18:45:18.101035+00:00"
+          "review_date": "2027-12-31T14:33:01.283872+00:00"
         },
-        "prev_hash": "f38e4cd2c2a261fc6738f12af82b7f24b44815bf1687d70878ded7b7281af284",
-        "entry_hash": "dd4553be50f1b9e1f4d5ba667d3a7df031e692e9e6ca6b2d64a4c2ceb2b60c9f",
-        "register_fingerprint": "6d854c1030ef93ac00e942093cc939925706105aa5f5e78fb27a1a349c78a934"
+        "prev_hash": "e46a292218a32bcc9dee5e40e4849534195f9816f265eece404d2e60d2444883",
+        "entry_hash": "6791d1e6f4c31053482b1e04dc163cd86e692014ca23c4f1432978d1bff24ce8",
+        "register_fingerprint": "a65eeba6f53185c3fbc070507c329090f3bb411c94e3e4b4b355f7caf75fd947"
       },
       {
         "seq": 3,
         "event": "risk_item.created",
-        "timestamp": "2026-11-06T18:45:18.159217Z",
+        "timestamp": "2026-12-31T14:33:01.289469Z",
         "actor": {
           "type": "human",
           "identity": "Alice Chen"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
-          "risk_item_id": "8b4374d7-a5f0-482e-af09-1563954e6c4b",
+          "risk_item_id": "fff48185-f435-4fc1-971d-014673b15df2",
           "dimension": "discrimination",
           "score": 20
         },
-        "prev_hash": "dd4553be50f1b9e1f4d5ba667d3a7df031e692e9e6ca6b2d64a4c2ceb2b60c9f",
-        "entry_hash": "f10340cac111f651a7b3a9b996fe158bf7f44f2627978e79f5689f23738105a6",
-        "register_fingerprint": "29fd1c1f0c567fb36456d40759ae5de17994d66ac084a4b340789608963bc145"
+        "prev_hash": "6791d1e6f4c31053482b1e04dc163cd86e692014ca23c4f1432978d1bff24ce8",
+        "entry_hash": "e4fec874cf9409c75e5ddac09d5a5c01a5e6a1dc083c695235de73c5181b1c61",
+        "register_fingerprint": "9ea97acd46320abd340052cbabb15f3dc3318177f832c225c95a15fc81e37beb"
       },
       {
         "seq": 4,
         "event": "risk.accepted",
-        "timestamp": "2026-11-06T18:45:18.595418Z",
+        "timestamp": "2026-12-31T14:33:01.591183Z",
         "actor": {
           "type": "human",
           "identity": "Alice Chen, AI Governance Lead"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
-          "risk_item_id": "8b4374d7-a5f0-482e-af09-1563954e6c4b",
+          "risk_item_id": "fff48185-f435-4fc1-971d-014673b15df2",
           "old_accepted": false,
           "rationale_hash": "72e990650636afae",
           "actor": "Alice Chen, AI Governance Lead"
         },
-        "prev_hash": "f10340cac111f651a7b3a9b996fe158bf7f44f2627978e79f5689f23738105a6",
-        "entry_hash": "196788871950f8874759f46587a8b2d23f7c602df86ff8ee42e6746c14e924b3",
-        "register_fingerprint": "89077121d91c5b0970cfd220283843f1419fe8c81146502060118ea9ae63941f"
+        "prev_hash": "e4fec874cf9409c75e5ddac09d5a5c01a5e6a1dc083c695235de73c5181b1c61",
+        "entry_hash": "6b3d91ca4c2812ff48e45d441837b3fcd300bbfcf392a08c58e5183cc88dc977",
+        "register_fingerprint": "9833b6a7e5c36c9209b1c5fe5d10bf046c69170157fbda73b1090532c7c0c3a1"
       },
       {
         "seq": 5,
         "event": "tests.generated",
-        "timestamp": "2026-11-06T18:45:18.966142Z",
+        "timestamp": "2026-12-31T14:33:01.753163Z",
         "actor": {
           "type": "human",
           "identity": "cli"
         },
-        "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+        "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
         "payload": {
           "count": 1,
           "risk_item_ids": [
-            "8b4374d7-a5f0-482e-af09-1563954e6c4b"
+            "fff48185-f435-4fc1-971d-014673b15df2"
           ]
         },
-        "prev_hash": "196788871950f8874759f46587a8b2d23f7c602df86ff8ee42e6746c14e924b3",
-        "entry_hash": "7b263a1e790ca0b51f354c7f60c014cd93141a18890f3c9fd1b7cee5361bc2b6",
-        "register_fingerprint": "ca75a3e9720f2a086a582ead9ceec33f43de7b3968168e55ec9089f9fb0d7b42"
+        "prev_hash": "6b3d91ca4c2812ff48e45d441837b3fcd300bbfcf392a08c58e5183cc88dc977",
+        "entry_hash": "eed78d38be620c1d8ef9412b17c2db18343f4fe7a800df65ddae5bb50f390931",
+        "register_fingerprint": "36491f2de63f09ef52213a960cf0aca1a8a0e499d57be547394b3304107216a4"
       }
     ]
   },
   "receipt": {
     "receipt_version": "1",
-    "system_id": "4025c276-4187-40a4-afd7-2cba05179e06",
+    "system_id": "dd19e7ed-1927-4185-beae-a4cb1593ceb0",
     "seq": 5,
-    "entry_hash": "7b263a1e790ca0b51f354c7f60c014cd93141a18890f3c9fd1b7cee5361bc2b6",
-    "register_fingerprint": "ca75a3e9720f2a086a582ead9ceec33f43de7b3968168e55ec9089f9fb0d7b42",
-    "issued_at": "2026-11-06T18:45:19.872831Z",
-    "key_id": "ed25519:50f423a680c50fa2",
-    "public_key": "Bmd02Ci3AGMs/RoVTdUmwv4vpHZZMmumxNcAVPOi8a4=",
-    "signature": "utfbK6H95i5L5AyNZKchi6JQXmVNIlJmTNW54MjGoJEzXh4fPHrkgazOBYiwExeXAhzrg8WyDCj2OFJR6dmRBw=="
+    "entry_hash": "eed78d38be620c1d8ef9412b17c2db18343f4fe7a800df65ddae5bb50f390931",
+    "register_fingerprint": "36491f2de63f09ef52213a960cf0aca1a8a0e499d57be547394b3304107216a4",
+    "issued_at": "2026-12-31T14:33:02.084734Z",
+    "key_id": "ed25519:ce3703d7c67b5e0b",
+    "public_key": "8O3SqmrpxSQRTD+kgVCrjZ/O+zZAfgUlorDHWgvt+5A=",
+    "signature": "hV9UYxWkwXJjGR5K0ZlTAdfYJJFPZHKP6BHYAzxdfvbc/lBoLMwbJjAbSc45VoWZRWU9+D5qdb4MqXzxMssGAg=="
   }
 }
 ```
@@ -773,7 +773,7 @@ make lint        # ruff check + format
 RiskForge makes **zero outbound network connections** in CLI mode. Your risk registers, architecture descriptions, mitigation plans, and audit logs remain strictly on your local machine.
 
 ```
-RiskForge v2.1.0 | Apache 2.0 | Zero telemetry | aiexponent.com
+RiskForge v2.1.1 | Apache 2.0 | Zero telemetry | aiexponent.com
 ```
 
 *Zero-network guarantee enforced in automated CI via `pytest-socket --disable-socket`.*
@@ -784,7 +784,8 @@ RiskForge v2.1.0 | Apache 2.0 | Zero telemetry | aiexponent.com
 
 | Version | Highlights |
 |---|---|
-| **[v2.1.0](https://github.com/aiexponent/riskforge/releases/tag/v2.1.0)** | Fixes from the independent test of 2.0.0. Every export records each validation gate under its content digest (RMF schema 1.2.0, ADR-05), so an export forced past a failing gate says so in JSON, Markdown and PDF, and each cross-reference lists every NIST AI RMF and ISO/IEC 42001 reference of its risks. Bank risks are titled as risks, and test requirements suggest a metric per question, cite Art.9(8) and leave the threshold to the provider. Knowledge gaps say how they were scored; `system describe` records the system description, and gate G5 warns while it is empty; `RISKFORGE_ACTOR` names the actor of every write command; the review date is whole calendar months after the assessment. RiskForge 2.0.0 cannot read a 1.2.0 file: upgrade every reviewer together. |
+| **[v2.1.1](https://github.com/aiexponent/riskforge/releases/tag/v2.1.1)** | Fixes from the independent review of 2.1.0. `assess --answers` checks the whole file before it writes anything and rejects misspelled keys and unknown question ids; a re-assessment that raises a score withdraws the risk's acceptance; a planned control cannot lower the residual score; an interrupted `assess` says so and exits 1; PDF export without its system libraries gives a one-line error; bank question PR-004 cites Art.10(2)(c); `filelock` is raised for December 2026 advisories. Stricter than 2.1.0 in places: read the upgrade note in the CHANGELOG. |
+| [v2.1.0](https://github.com/aiexponent/riskforge/releases/tag/v2.1.0) | Fixes from the independent test of 2.0.0. Every export records each validation gate under its content digest (RMF schema 1.2.0, ADR-05), so an export forced past a failing gate says so in JSON, Markdown and PDF, and each cross-reference lists every NIST AI RMF and ISO/IEC 42001 reference of its risks. Bank risks are titled as risks, and test requirements suggest a metric per question, cite Art.9(8) and leave the threshold to the provider. Knowledge gaps say how they were scored; `system describe` records the system description, and gate G5 warns while it is empty; `RISKFORGE_ACTOR` names the actor of every write command; the review date is whole calendar months after the assessment. RiskForge 2.0.0 cannot read a 1.2.0 file: upgrade every reviewer together. |
 | [v2.0.0](https://github.com/aiexponent/riskforge/releases/tag/v2.0.0) | Interactive assess works; verify catches edited registers, cut or deleted logs and deleted files; atomic writes under one project lock; Ed25519 signing, receipts and RMF schema 1.1.0; a styled PDF with the full structure; one-line errors with exit code 3; a supported Python API and storage contract suite. Breaking: GPG signing, the `serve` command and the Docker image are gone. RiskForge 1.x reports a project 2.0.0 has changed as tampered (exit 2), and `verify --file` in 1.1.x reports a 2.0.0 JSON export the same way: upgrade every machine and every reviewer together, do not downgrade, and see the upgrade note in CHANGELOG.md. |
 | [v1.1.3](https://github.com/aiexponent/riskforge/releases/tag/v1.1.3) | Resilient dependency ranges, multi-OS CI runner matrix (Ubuntu/macOS) with WeasyPrint test coverage, 5-tool reciprocal ecosystem footer, flat-square badges & Dependabot. |
 | [v1.1.2](https://github.com/aiexponent/riskforge/releases/tag/v1.1.2) | Documentation now points at the in-repo guides (full user guide, Article 9 mapping, audit-chain design with diagrams); the PyPI docs link is absolute and a `docs/` index was added. |

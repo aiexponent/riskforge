@@ -6,6 +6,10 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-31
+
+Upgrade note: this release fixes findings of the independent review of 2.1.0, and three of the fixes are stricter than 2.1.0. `riskforge assess --answers` rejects a file with an unknown key, an unknown question id or a blank answer (exit 3, nothing written). `riskforge risk mitigate` needs `--status implemented` or `--status verified` to change a residual score. A re-assessment that raises a risk's score withdraws its acceptance, so gate G3 can fail where it passed before. An interrupted interactive `assess` exits 1. The register, audit log and export formats are unchanged: the JSON export is still RMF schema 1.2.0, and files written by 2.1.0 keep verifying.
+
 ### Changed
 
 - Question bank change, for regulatory review: PR-004 (personal data in training data) now cites Art.10(2)(c), data-preparation processing operations. PR-003 (data minimisation) keeps no EU AI Act reference: the principle is in GDPR Article 5(1)(c), and Article 10 of the EU AI Act has no equivalent (D8 of the 2.0.0 independent test). Risk items already in a register keep the references they have.
@@ -23,6 +27,15 @@ Versioning: [Semantic Versioning](https://semver.org/)
 ### Security
 
 - `filelock` is now 4.3.0 or later (locked at 4.7.0), which fixes 30 advisories published in December 2026 against 4.2.x, among them one where a lock file another local account created in a shared directory could let two processes hold the same lock. RiskForge keeps its lock in the project's own `.riskforge/` folder. The test-only `pypdf` moves to 7.2.0 or later for CVE-2026-150312. An install that pins `filelock` below 4.3.0 must lift the pin.
+
+### Known issues
+
+Four findings of the 2.1.0 independent review need a change to the export format and are planned for 2.2.0:
+
+- A register does not record which questions were answered "no" or deferred, so an assessment that answered 8 of the 37 questions and one that answered all 37 can pass the same gates (finding RF04).
+- For a system whose purpose is medical and that has no Annex III category, gate G2 still asks for the Annex III confirmation of `riskforge system classify --confirm` (finding RF07).
+- `riskforge import` of the same file twice adds its risks twice (finding RF08).
+- Test requirements are a plan: the export has no field for a test result or for the evidence of one (finding RF09).
 
 ## [2.1.0] - 2026-11-07
 
