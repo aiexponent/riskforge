@@ -203,6 +203,9 @@ results as they were. It refuses:
   not a boolean, and is refused instead of being read as true;
 - a likelihood or severity that is not a whole number from 1 to 5.
 
+An answer left blank (`HS-001:` with nothing after it) is refused as well: leave the
+question out of the file, or give it `applies: skip`, to defer it.
+
 With `--dimension`, answers for the other dimensions are checked in the same way and
 then left out; `assess` lists their ids. Correct the file and run the command again:
 it applies once.
@@ -212,13 +215,15 @@ instead of adding to it. Each item is matched to the question or pattern risk it
 came from. An unchanged answer changes nothing and records nothing. A changed
 answer updates the item's likelihood, severity and knowledge-gap flag and records
 `risk_item.updated`. The residual scores follow only while the item has no
-mitigation and its residual scores were never changed. An acceptance is kept when the
+mitigation in place (a planned one does not count) and its residual scores were never
+changed. An acceptance is kept when the
 score stays the same or falls, and `assess` prints a line asking you to review the
 item. When the inherent score rises, the acceptance is withdrawn: it was given for the
 lower score. The item is no longer accepted, its rationale and `accepted_by` are
 cleared, the `risk_item.updated` audit entry records `acceptance_withdrawn` with who had
 accepted, and gate G3 fails for the item while its residual score is above the
-threshold. Accept it again with `riskforge risk accept` if the rationale still holds. `assess` never removes an
+threshold. Accept it again with `riskforge risk accept` if the rationale still holds. `risk mitigate`
+does the same when it sets a residual score above the one the risk had. `assess` never removes an
 item: if a question is now answered `no` or `skip`, or left out of the answers file,
 its item stays and is listed so you can review it. A register that RiskForge 1.1.3
 already doubled keeps its duplicates: `assess` updates the first item for each

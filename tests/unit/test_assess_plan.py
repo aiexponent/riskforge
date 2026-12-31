@@ -69,7 +69,11 @@ def test_an_empty_document_plans_every_question_as_missing() -> None:
         ({"answers": {"PR-001": "yes"}}, "Answer for PR-001 must be a mapping."),
         ({"answers": {"PR-001": {}}}, "Answer for PR-001 has no applies"),
         ({"answers": {"PR-001": {"applies": "maybe"}}}, "invalid applies 'maybe'"),
-        ({"answers": {"PR-001": {"applies": 1}}}, "invalid applies '1'"),
+        ({"answers": {"PR-001": {"applies": 1}}}, "invalid applies 1 "),
+        ({"answers": {"PR-001": {"applies": [1, 2]}}}, "invalid applies a list"),
+        ({"add_patterns": {"a": 1}}, "add_patterns is a mapping"),
+        ({"answers": {"PR-001": {"applies": "x" * 500}}}, "x" * 60 + "...'"),
+        ({"answers": {"PR-\n999": {"applies": "no"}}}, "PR- 999 is not a question id"),
         ({"answers": {"PR-001": {"applies": "yes"}}}, "applies: yes but no likelihood/severity"),
         (
             {"answers": {"PR-001": {"applies": True, "likelihood": True, "severity": 2}}},

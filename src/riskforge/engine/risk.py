@@ -246,7 +246,9 @@ class RiskEngine:
         ``recorded_by``, when given, is stored on the mitigation in the same change.
         The residual scores can be set only with a mitigation whose status is
         ``implemented`` or ``verified``: a ``planned`` control is recorded, and the
-        residual score stays where it is until the control is in place.
+        residual score stays where it is until the control is in place. A residual
+        score above the one the item had withdraws its acceptance, as a raised score
+        does in ``upsert_item``.
 
         Raises
         ------
@@ -269,21 +271,22 @@ class RiskEngine:
             item = self._resolve_risk_item(register.items, risk_id)
             mitigation.recorded_by = name
             item.mitigations.append(self._flag_vague(mitigation))
+            old_residual = item.residual_risk_score
             if residual_likelihood is not None:
                 item.residual_likelihood = Likelihood(residual_likelihood)
             if residual_severity is not None:
                 item.residual_severity = Severity(residual_severity)
+            details: dict[str, Any] = {
+                "risk_item_id": str(item.id),
+                "control_type": mitigation.control_type,
+                "is_vague": mitigation.is_vague,
+            }
+            if item.residual_risk_score > old_residual:
+                # The acceptance was given for the lower residual score.
+                self._withdraw_acceptance(item, details)
             await self._storage.write_register(system_id, register)
             self._audit.wrote_register(system_id)
-            await self._audit.record(
-                "mitigation.added",
-                system_id,
-                {
-                    "risk_item_id": str(item.id),
-                    "control_type": mitigation.control_type,
-                    "is_vague": mitigation.is_vague,
-                },
-            )
+            await self._audit.record("mitigation.added", system_id, details)
         return item
 
     async def set_test_requirements(
@@ -324,8 +327,9 @@ class RiskEngine:
         The same answer changes nothing and records nothing. A changed answer updates the
         likelihood, severity, knowledge-gap flag and reason of the first matching item and
         records ``risk_item.updated`` with ``reason: "reassessment"``. Residual scores
-        follow the new scores only while the item has no mitigation and its residual
-        scores still equal its inherent ones. An acceptance is kept unless the inherent
+        follow the new scores only while the item has no mitigation in place (a
+        ``planned`` one does not count) and its residual scores still equal its inherent
+        ones. An acceptance is kept unless the inherent
         score rises: it was given for the lower score, so it is withdrawn (``accepted``
         false, rationale and ``accepted_by`` cleared) and the entry records
         ``acceptance_withdrawn`` with a hash of the rationale and who had accepted.
@@ -368,7 +372,9 @@ class RiskEngine:
             ):
                 return UpsertResult("unchanged", existing, None, len(matching))
             previous = existing.model_copy(deep=True)
-            residual_follows = not existing.mitigations and (
+            # A planned control is not in place, so it does not hold the residual down.
+            in_place = [m for m in existing.mitigations if m.status != "planned"]
+            residual_follows = not in_place and (
                 existing.residual_likelihood,
                 existing.residual_severity,
             ) == (existing.likelihood, existing.severity)
@@ -391,20 +397,28 @@ class RiskEngine:
                 "old_knowledge_gap": previous.knowledge_gap,
                 "new_knowledge_gap": existing.knowledge_gap,
             }
-            if previous.accepted and existing.risk_score > previous.risk_score:
-                existing.accepted = False
-                existing.acceptance_rationale = ""
-                existing.accepted_by = None
-                details["acceptance_withdrawn"] = True
-                details["withdrawn_rationale_hash"] = self._hash_rationale(
-                    previous.acceptance_rationale
-                )
-                if previous.accepted_by is not None:
-                    details["withdrawn_accepted_by"] = previous.accepted_by
+            if existing.risk_score > previous.risk_score:
+                self._withdraw_acceptance(existing, details)
             await self._storage.write_register(system_id, register)
             self._audit.wrote_register(system_id)
             await self._audit.record("risk_item.updated", system_id, details)
             return UpsertResult("updated", existing, previous, len(matching))
+
+    def _withdraw_acceptance(self, item: RiskItem, details: dict[str, Any]) -> None:
+        """Clear ``item``'s acceptance, if it has one, and note it in the entry's ``details``.
+
+        The entry keeps a hash of the rationale and who had accepted, as ``risk.accepted``
+        does; the rationale text itself is only ever in the register.
+        """
+        if not item.accepted:
+            return
+        details["acceptance_withdrawn"] = True
+        details["withdrawn_rationale_hash"] = self._hash_rationale(item.acceptance_rationale)
+        if item.accepted_by is not None:
+            details["withdrawn_accepted_by"] = item.accepted_by
+        item.accepted = False
+        item.acceptance_rationale = ""
+        item.accepted_by = None
 
     @staticmethod
     def _flag_vague(mitigation: Mitigation) -> Mitigation:
