@@ -106,6 +106,30 @@ def test_pdf_exporter_missing_weasyprint_raises_actionable_error(
         exporter.render(rmf)
 
 
+def test_pdf_exporter_missing_system_library_raises_actionable_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Finding RF10 of the 2.1.0 independent review: a missing Pango gave a traceback."""
+    from riskforge.exporters.base import ExporterUnavailableError
+
+    orig_import = builtins.__import__
+
+    def fake_import(name: str, *args: object, **kwargs: object) -> object:
+        if name == "weasyprint":
+            raise OSError("cannot load library 'libpango-1.0-0': dlopen failed\n" + "x" * 400)
+        return orig_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+
+    with pytest.raises(ExporterUnavailableError) as caught:
+        PDFExporter().render(_sample_rmf())
+    message = str(caught.value)
+    assert "PDF export needs the Pango, Cairo and GDK-PixBuf system libraries" in message
+    assert "cannot load library 'libpango-1.0-0'" in message
+    assert "--format json or --format markdown" in message
+    assert "\n" not in message and len(message) < 500
+
+
 SECTIONS = [
     "1. Executive summary",
     "2. Methodology",

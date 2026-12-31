@@ -77,6 +77,7 @@ def cmd(
         ValidationGateError,
     )
     from riskforge.engine.integrity import IntegrityError
+    from riskforge.exporters.base import ExporterUnavailableError
     from riskforge.plugins.registry import PluginRegistry
 
     registry = PluginRegistry()
@@ -128,6 +129,8 @@ def cmd(
         fail(str(exc))
     except (CheckpointError, SchemaViolationError) as exc:
         fail(str(exc), EXIT_FAILED)
+    except ExporterUnavailableError as exc:
+        fail(f"{exc} Nothing was exported.", EXIT_FAILED)
 
     console.print(
         f"[green]✓[/green] Exported: [bold]{escape(str(result.path))}[/bold]", soft_wrap=True
