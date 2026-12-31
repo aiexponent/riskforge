@@ -92,7 +92,11 @@ def cmd(
     except ProjectExistsError as exc:
         # Never suggest deleting the project: its audit log is the history of the register.
         systems_dir = project_dir / ".riskforge" / "systems"
-        ids = sorted(p.name for p in systems_dir.iterdir()) if systems_dir.is_dir() else []
+        ids = (
+            sorted(p.name for p in systems_dir.iterdir() if p.is_dir() and _is_uuid(p.name))
+            if systems_dir.is_dir()
+            else []
+        )
         existing = f" Its system id is {', '.join(ids)}." if 0 < len(ids) <= 3 else ""
         fail(
             f"{exc}{existing} Go on with that project (riskforge assess, validate, export), "
@@ -108,3 +112,13 @@ def cmd(
         f"Next: [bold]riskforge system classify {sid} --confirm[/bold], "
         f"then [bold]riskforge assess {sid} -a NAME -r ROLE[/bold]"
     )
+
+
+def _is_uuid(name: str) -> bool:
+    import uuid
+
+    try:
+        uuid.UUID(name)
+    except ValueError:
+        return False
+    return True
