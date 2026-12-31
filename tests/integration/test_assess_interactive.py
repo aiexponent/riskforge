@@ -82,10 +82,13 @@ def _answer(child: pexpect.spawn, applies: str, likelihood: int = 0, severity: i
         child.send("\r")
 
 
-def _finish(child: pexpect.spawn) -> None:
+def _finish(child: pexpect.spawn, code: int = 0) -> str:
+    """Wait for the command to end with exit *code*; returns what it printed last."""
     child.expect(pexpect.EOF)
+    rest = child.before
     child.close()
-    assert child.exitstatus == 0, child.before
+    assert child.exitstatus == code, rest
+    return rest
 
 
 def _items(project: Path) -> list[dict]:
@@ -130,9 +133,19 @@ def test_ctrl_c_keeps_answers_given_so_far(tmp_path: Path) -> None:
         child.expect(r"4\) skip")
         child.sendcontrol("c")
         child.expect("Session interrupted")
-        _finish(child)
+        rest = " ".join(re.sub(r"\x1b\[[0-9;]*m", "", _finish(child, 1)).split())
     finally:
         child.close(force=True)
+    # Finding RF06 of the 2.1.0 independent review: the cancelled session said
+    # "Assessment Session Complete", counted the unanswered prompt and exited 0.
+    assert "Assessment Session Interrupted" in rest, rest
+    assert "Assessment Session Complete" not in rest, rest
+    assert "Questions answered: 1 of 5" in rest, rest
+    assert "Not reached: 4" in rest, rest
+    assert "The assessment is not complete." in rest, rest
+    assert f"riskforge assess {system_id} -a 'Alice Chen' -r 'AI Governance Lead'" in rest, rest
+    assert "--dimension privacy" in rest, rest
+    assert "riskforge export" not in rest, rest
     assert len(_items(tmp_path)) == 3
     verify = run_rf(["verify", "--project-dir", str(tmp_path)])
     assert verify.returncode == 0, verify.output
@@ -150,9 +163,10 @@ def test_ctrl_c_at_pattern_prompt_stops_the_session(tmp_path: Path) -> None:
         child.expect(pexpect.EOF)
         rest = child.before
         child.close()
-        assert child.exitstatus == 0, rest
+        assert child.exitstatus == 1, rest
     finally:
         child.close(force=True)
+    assert "The assessment is not complete." in rest
     assert not re.search(MARKER, rest), rest
     assert "Does this risk apply" not in rest
     assert "Traceback" not in rest
@@ -175,7 +189,7 @@ def test_rerun_after_interrupt_adds_no_duplicates(tmp_path: Path) -> None:
             child.expect(r"4\) skip")
             child.sendcontrol("c")
             child.expect("Session interrupted")
-            _finish(child)
+            _finish(child, 1)
         finally:
             child.close(force=True)
         logs.append(log.read_bytes())

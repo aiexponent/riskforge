@@ -90,9 +90,13 @@ def cmd(
     except ManifestMissingError as exc:
         fail(f"{exc} {MANIFEST_MISSING_HINT}")
     except ProjectExistsError as exc:
+        # Never suggest deleting the project: its audit log is the history of the register.
+        systems_dir = project_dir / ".riskforge" / "systems"
+        ids = sorted(p.name for p in systems_dir.iterdir()) if systems_dir.is_dir() else []
+        existing = f" Its system id is {', '.join(ids)}." if 0 < len(ids) <= 3 else ""
         fail(
-            f"{exc} Delete .riskforge/ and riskforge.yaml to start again, "
-            "or use another --project-dir."
+            f"{exc}{existing} Go on with that project (riskforge assess, validate, export), "
+            "or start a separate one with another --project-dir."
         )
 
     console.print(f"[green]✓[/green] Initialised RiskForge project: [bold]{name} v{version}[/bold]")
