@@ -38,6 +38,7 @@ from riskforge.engine.integrity import (
 )
 from riskforge.engine.risk import (
     AmbiguousRiskIdError,
+    PlannedControlError,
     RiskEngine,
     RiskNotFoundError,
     UpsertOutcome,
@@ -135,6 +136,7 @@ __all__ = [
     "NumberTooLongError",
     "PendingChangeError",
     "PlannedAnswer",
+    "PlannedControlError",
     "PluginRegistry",
     "ProjectExistsError",
     "ProjectNotFoundError",

@@ -84,11 +84,14 @@ riskforge assess <system-id> \
 
 ```bash
 # 4. Record mitigations and accept residual risk (gate G3 fails until every risk whose
-#    residual score is above the appetite threshold is re-scored at or below it, or accepted)
+#    residual score is above the appetite threshold is re-scored at or below it, or accepted).
+#    Only a control that is in place (--status implemented or verified) can re-score it:
+#    a planned control, the default, is recorded and leaves the score as it is.
 riskforge risk list <system-id>
 riskforge risk mitigate <system-id> <risk-id> \
   -m "Remove postcode feature; add demographic parity monitoring" \
-  -c preventive --owner "ML Platform" --residual-likelihood 2 --residual-severity 3 \
+  -c preventive --owner "ML Platform" --status implemented \
+  --residual-likelihood 2 --residual-severity 3 \
   --by "Dr. Lena Fischer, AI Governance Lead"
 riskforge risk accept <system-id> <risk-id> --rationale "Residual within appetite after controls." \
   --by "Dr. Lena Fischer, AI Governance Lead"

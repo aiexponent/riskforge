@@ -44,6 +44,7 @@ PUBLIC = {
     "ReceiptFileError",
     "RegisterDiff",
     "RiskNotFoundError",
+    "PlannedControlError",
     "RmfCheck",
     "RmfFileError",
     "SchemaViolationError",

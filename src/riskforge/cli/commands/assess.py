@@ -129,6 +129,7 @@ async def _run_assess(
 ) -> None:
     import questionary
 
+    from riskforge.cli.errors import EXIT_FAILED
     from riskforge.cli.project import open_project, preflight, read_system_or_fail
     from riskforge.engine.assess import AssessEngine
     from riskforge.engine.audit import AuditEngine
@@ -201,7 +202,8 @@ async def _run_assess(
         if add_patterns is None:
             # Ctrl+C: stop here rather than reading it as "no" and starting the questions.
             console.print("\n[yellow]Session interrupted. Progress saved.[/yellow]")
-            return
+            _print_resume(system_id, assessor_name, assessor_role, dimension_filter, project_dir)
+            raise typer.Exit(EXIT_FAILED)
 
         if add_patterns:
             for pattern in matched_patterns:
@@ -246,6 +248,8 @@ async def _run_assess(
     risks_added = 0
     gaps_added = 0
     skipped = 0
+    answered = 0  # questions with a submitted yes, no or unknown; a skip is not an answer
+    interrupted = False
     current_dim: Optional[RiskDimension] = None
 
     try:
@@ -288,10 +292,12 @@ async def _run_assess(
             if answer is None:
                 # Ctrl+C inside questionary returns None
                 console.print("\n[yellow]Session interrupted. Progress saved.[/yellow]")
+                interrupted = True
                 break
 
             if answer.startswith("no"):
                 answered_no_or_skip.add(question.get("id", ""))
+                answered += 1
                 continue
 
             if answer.startswith("skip"):
@@ -318,6 +324,7 @@ async def _run_assess(
                 ).ask_async()
                 if lh_raw is None:
                     console.print("\n[yellow]Session interrupted. Progress saved.[/yellow]")
+                    interrupted = True
                     break
                 likelihood = int(lh_raw[0])
 
@@ -329,6 +336,7 @@ async def _run_assess(
                 ).ask_async()
                 if sv_raw is None:
                     console.print("\n[yellow]Session interrupted. Progress saved.[/yellow]")
+                    interrupted = True
                     break
                 severity = int(sv_raw[0])
 
@@ -349,13 +357,18 @@ async def _run_assess(
 
             # ── Persist the risk item ───────────────────────────────────────
             await _apply(risk_engine, system_id, item, counts, attention)
+            answered += 1
 
     except KeyboardInterrupt:
         console.print("\n[yellow]Session interrupted. Progress saved.[/yellow]")
+        interrupted = True
 
     # ── Session summary ────────────────────────────────────────────────────────
     console.print()
-    console.print(Rule("[bold green]Assessment Session Complete[/bold green]"))
+    if interrupted:
+        console.print(Rule("[bold yellow]Assessment Session Interrupted[/bold yellow]"))
+    else:
+        console.print(Rule("[bold green]Assessment Session Complete[/bold green]"))
 
     summary = Table(show_header=False, box=None, padding=(0, 2))
     summary.add_column(style="dim")
@@ -365,12 +378,14 @@ async def _run_assess(
     register_now = await store.read_register(system_id)
     total_in_register = len(register_now.items)
 
-    summary.add_row("Questions answered:", str(q_num if "q_num" in dir() else 0))
+    summary.add_row("Questions answered:", f"{answered} of {total_q}")
     summary.add_row("Items added:", f"[green]{counts['added']}[/green]")
     summary.add_row("Items updated:", str(counts["updated"]))
     summary.add_row("Items unchanged:", str(counts["unchanged"]))
     summary.add_row("Knowledge gaps flagged:", f"[yellow]{gaps_added}[/yellow]")
     summary.add_row("Skipped:", str(skipped))
+    if interrupted:
+        summary.add_row("Not reached:", f"[yellow]{total_q - answered - skipped}[/yellow]")
     summary.add_row("Total items in register:", f"[bold]{total_in_register}[/bold]")
     open_items = register_now.open_items()
     if open_items:
@@ -382,6 +397,10 @@ async def _run_assess(
     _print_review_notices(
         register_now, attention, answered_no_or_skip, "Answered no or skip this time"
     )
+
+    if interrupted:
+        _print_resume(system_id, assessor_name, assessor_role, dimension_filter, project_dir)
+        raise typer.Exit(EXIT_FAILED)
 
     if total_added == 0 and not matched_patterns:
         console.print(
@@ -426,6 +445,13 @@ async def _run_noninteractive(
         fail(f"Could not parse answers file: {answers_path} is not a text file.")
     except yaml.YAMLError as exc:
         fail(f"Could not parse answers file: {' '.join(str(exc).split())}")
+    except (ValueError, RecursionError):
+        # PyYAML raises these for a value it cannot build: a date that does not exist,
+        # an integer thousands of digits long, or nesting too deep to read.
+        fail(
+            f"Could not parse answers file: {answers_path} has a value YAML cannot read "
+            "(an impossible date, a number too long, or nesting too deep)."
+        )
     store = open_project(project_dir)
     async with preflight(store):
         await _assess_from_answers(
@@ -437,6 +463,34 @@ async def _run_noninteractive(
             review_months,
             answers_doc,
         )
+
+
+def _print_resume(
+    system_id: str,
+    assessor_name: str,
+    assessor_role: str,
+    dimension_filter: Optional["RiskDimension"],
+    project_dir: Path,
+) -> None:
+    """Say that an interrupted session is not complete, and how to go on with it."""
+    import shlex
+
+    from riskforge.cli.errors import printable
+
+    command = (
+        f"riskforge assess {system_id} -a {shlex.quote(assessor_name)} "
+        f"-r {shlex.quote(assessor_role)}"
+    )
+    if dimension_filter is not None:
+        command += f" --dimension {dimension_filter.value}"
+    if project_dir != Path("."):
+        command += f" --project-dir {shlex.quote(str(project_dir))}"
+    console.print(
+        "\n[yellow]The assessment is not complete.[/yellow] The answers given so far are "
+        "saved. To go on, run the command again: it asks every question again, and "
+        "repeating an answer leaves its item unchanged."
+    )
+    console.print(f"  {escape(printable(command))}", soft_wrap=True, highlight=False)
 
 
 def _answers_rejected(problems: list[str]) -> str:
@@ -650,9 +704,9 @@ def _print_review_notices(
         if result.previous is not None and result.previous.accepted and not item.accepted:
             also = f" It {' and '.join(reasons)}; review {review}." if reasons else ""
             console.print(
-                f"{head} Its acceptance was given for a score of {result.previous.risk_score} "
-                "and is withdrawn. Accept it again with riskforge risk accept if the "
-                f"rationale still holds.{also}",
+                f"{head} Its score rose from {result.previous.risk_score} to "
+                f"{item.risk_score}, so its acceptance is withdrawn. Accept it again with "
+                f"riskforge risk accept if the rationale still holds.{also}",
                 soft_wrap=True,
             )
             continue

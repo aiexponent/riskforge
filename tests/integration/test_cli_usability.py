@@ -66,7 +66,8 @@ def test_risk_list_shows_the_residual_score(tmp_path: Path) -> None:
     risk_id = re.search(r"[0-9a-f]{8}", risk_id).group(0)
     mitigate = run_rf(
         ["risk", "mitigate", system_id, risk_id, "-m", "Quarterly parity audit"]
-        + ["-c", "detective", "--residual-likelihood", "2", "--residual-severity", "3"]
+        + ["-c", "detective", "--status", "implemented"]
+        + ["--residual-likelihood", "2", "--residual-severity", "3"]
         + ["--owner", "ML team", "--by", "A", "--project-dir", str(project)]
     )
     assert mitigate.returncode == 0, mitigate.output
