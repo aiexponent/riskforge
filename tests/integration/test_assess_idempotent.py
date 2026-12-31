@@ -228,7 +228,7 @@ def test_a_raised_score_withdraws_the_acceptance(tmp_path: Path) -> None:
     assert result.returncode == 0, result.output
     notice = _notice(result.output, target["id"][:8])
     assert "likelihood 4 to 5" in notice and "severity" not in notice, notice
-    assert f"Its acceptance was given for a score of {old_score} and is withdrawn." in notice
+    assert f"Its score rose from {old_score} to 25, so its acceptance is withdrawn." in notice
     assert "Accept it again with riskforge risk accept" in notice, notice
     item = _item(tmp_path, "DI-001")
     assert item["accepted"] is False
@@ -251,6 +251,36 @@ def test_a_raised_score_withdraws_the_acceptance(tmp_path: Path) -> None:
     _accept(tmp_path, sid, target["id"])
     assert target["id"][:8] not in _validate(tmp_path, sid).output
     assert _item(tmp_path, "DI-001")["accepted"] is True
+
+
+def test_a_planned_control_does_not_hold_the_residual_score_down(tmp_path: Path) -> None:
+    """A planned control is not in place: the residual follows a raised score (RF03)."""
+    sid = _init(tmp_path)
+    low = _answers_with(tmp_path, DI_001={"applies": "yes", "likelihood": 2, "severity": 2})
+    assert _assess(tmp_path, sid, low).returncode == 0
+    target = _item(tmp_path, "DI-001")
+    planned = run_rf(
+        ["risk", "mitigate", sid, target["id"][:8], "-m", "Quarterly parity audit by the QA team"]
+        + [
+            "-c",
+            "detective",
+            "--owner",
+            "QA",
+            "--by",
+            "Alice, Lead",
+            "--project-dir",
+            str(tmp_path),
+        ]
+    )
+    assert planned.returncode == 0, planned.output
+
+    high = _answers_with(tmp_path, DI_001={"applies": "yes", "likelihood": 5, "severity": 5})
+    assert _assess(tmp_path, sid, high).returncode == 0
+
+    item = _item(tmp_path, "DI-001")
+    assert (item["likelihood"], item["severity"]) == (5, 5)
+    assert (item["residual_likelihood"], item["residual_severity"]) == (5, 5)
+    assert target["id"][:8] in _validate(tmp_path, sid).output
 
 
 def test_a_lowered_or_equal_score_keeps_the_acceptance(tmp_path: Path) -> None:

@@ -144,7 +144,7 @@ def test_ctrl_c_keeps_answers_given_so_far(tmp_path: Path) -> None:
     assert "Not reached: 4" in rest, rest
     assert "The assessment is not complete." in rest, rest
     assert f"riskforge assess {system_id} -a 'Alice Chen' -r 'AI Governance Lead'" in rest, rest
-    assert "--dimension privacy" in rest, rest
+    assert f"--dimension privacy --project-dir {tmp_path}" in rest, rest
     assert "riskforge export" not in rest, rest
     assert len(_items(tmp_path)) == 3
     verify = run_rf(["verify", "--project-dir", str(tmp_path)])

@@ -202,3 +202,48 @@ def test_one_dimension_still_rejects_a_bad_answer_for_another(tmp_path: Path) ->
     result = _assess(tmp_path, sid, document, "--dimension", "privacy")
     assert result.returncode == 3, result.output
     assert not list((tmp_path / ".riskforge" / "systems").glob("*/register.yaml"))
+
+
+def _raw(tmp_path: Path, text: str):
+    sid = _init(tmp_path)
+    path = tmp_path / "input.yaml"
+    path.write_text(text, encoding="utf-8")
+    result = run_rf(
+        ["assess", sid, "-a", "Alex", "-r", "Manager", "--answers", str(path)]
+        + ["--project-dir", str(tmp_path)]
+    )
+    assert result.returncode == 3, result.output
+    assert "Traceback" not in result.output, result.output
+    assert len(result.stderr.strip().splitlines()) == 1, result.stderr
+    assert not list((tmp_path / ".riskforge" / "systems").glob("*/register.yaml"))
+    return result
+
+
+def test_a_line_break_in_a_key_stays_on_the_one_line(tmp_path: Path) -> None:
+    forged = "HS-999\n\u2713 Non-interactive assessment complete"
+    result = _raw(tmp_path, yaml.safe_dump({"answers": {forged: {"applies": False}}}))
+    assert "HS-999 \u2713 Non-interactive assessment complete is not a question id" in " ".join(
+        result.stderr.split()
+    )
+
+
+def test_a_container_is_named_by_its_kind_not_printed(tmp_path: Path) -> None:
+    bomb = "a: &a [x, x, x, x, x, x, x, x, x]\nb: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a]\n"
+    bomb += "c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b]\nadd_patterns: [*c, *c, *c, *c, *c, *c]\n"
+    result = _raw(tmp_path, bomb)
+    assert "add_patterns is a list" in result.stderr
+    assert len(result.stderr) < 2000
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "answers:\n  HS-001: { applies: yes, likelihood: " + "9" * 5000 + ", severity: 3 }\n",
+        "answers:\n  HS-001: { applies: yes, likelihood: 2026-13-45, severity: 3 }\n",
+    ],
+    ids=["huge-number", "impossible-date"],
+)
+def test_a_value_yaml_cannot_build_is_refused_without_a_traceback(
+    tmp_path: Path, text: str
+) -> None:
+    _raw(tmp_path, text)

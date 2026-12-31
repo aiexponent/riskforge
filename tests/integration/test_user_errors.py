@@ -105,6 +105,7 @@ def test_init_with_unknown_category(tmp_path: Path) -> None:
 
 def test_second_init(tmp_path: Path) -> None:
     sid = _init(tmp_path)
+    (tmp_path / ".riskforge" / "systems" / ".DS_Store").write_bytes(b"")  # not a system
     result = run_rf(
         ["init", "-n", "Y", "-s", "1", "-p", "p", "--provider", "P"]
         + ["--project-dir", str(tmp_path)]

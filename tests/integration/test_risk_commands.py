@@ -364,3 +364,56 @@ def test_a_control_in_place_can_lower_the_residual_score(tmp_path: Path, status:
     item = _register(tmp_path, sid)["items"][0]
     assert (item["residual_likelihood"], item["residual_severity"]) == (1, 2)
     assert rid[:8] not in _validate(tmp_path, sid).output
+
+
+def test_a_raised_residual_score_withdraws_the_acceptance(tmp_path: Path) -> None:
+    """Accepted at 16, then re-scored to 25 with a control in place: no longer accepted."""
+    sid, rid = _init_and_assess(tmp_path)
+    assert _accept(tmp_path, sid, rid, "--by", "Alice").returncode == 0
+    assert rid[:8] not in _validate(tmp_path, sid).output
+
+    result = _mitigate(
+        tmp_path,
+        sid,
+        rid,
+        "--by",
+        "Casey",
+        "--status",
+        "implemented",
+        "--residual-likelihood",
+        "5",
+        "--residual-severity",
+        "5",
+    )
+
+    assert result.returncode == 0, result.output
+    assert "the acceptance of this risk is withdrawn" in " ".join(result.output.split())
+    item = _register(tmp_path, sid)["items"][0]
+    assert item["accepted"] is False and item["acceptance_rationale"] == ""
+    payload = _last_entry(tmp_path)["payload"]
+    assert payload["acceptance_withdrawn"] is True
+    assert payload["withdrawn_accepted_by"] == "Alice"
+    assert rid[:8] in _validate(tmp_path, sid).output
+    assert run_rf(["verify", "--project-dir", str(tmp_path)]).returncode == 0
+
+
+def test_a_lowered_residual_score_keeps_the_acceptance(tmp_path: Path) -> None:
+    sid, rid = _init_and_assess(tmp_path)
+    assert _accept(tmp_path, sid, rid, "--by", "Alice").returncode == 0
+    result = _mitigate(
+        tmp_path,
+        sid,
+        rid,
+        "--by",
+        "Casey",
+        "--status",
+        "implemented",
+        "--residual-likelihood",
+        "2",
+        "--residual-severity",
+        "2",
+    )
+    assert result.returncode == 0, result.output
+    assert "withdrawn" not in result.output
+    assert _register(tmp_path, sid)["items"][0]["accepted"] is True
+    assert "acceptance_withdrawn" not in _last_entry(tmp_path)["payload"]
