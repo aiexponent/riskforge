@@ -143,6 +143,13 @@ that is required to undergo a third-party conformity assessment: Art.6(1)(a) and
 (b)) and needs no category: purpose keywords such as "medical diagnosis" or
 "radiology" trigger it.
 
+You can stop an interactive session with Ctrl+C. Each answer is saved when you give
+it, so nothing is lost. The session then ends with "Assessment Session Interrupted",
+the number of questions answered and not reached, and exit code 1, so a script does
+not take it for a finished assessment. A skipped question is counted as skipped, not
+as answered. To go on, run the same `assess` command again: it asks every question
+again, and repeating an answer leaves its item unchanged.
+
 ---
 
 ## Non-interactive assessment
@@ -196,6 +203,9 @@ results as they were. It refuses:
   not a boolean, and is refused instead of being read as true;
 - a likelihood or severity that is not a whole number from 1 to 5.
 
+An answer left blank (`HS-001:` with nothing after it) is refused as well: leave the
+question out of the file, or give it `applies: skip`, to defer it.
+
 With `--dimension`, answers for the other dimensions are checked in the same way and
 then left out; `assess` lists their ids. Correct the file and run the command again:
 it applies once.
@@ -205,13 +215,15 @@ instead of adding to it. Each item is matched to the question or pattern risk it
 came from. An unchanged answer changes nothing and records nothing. A changed
 answer updates the item's likelihood, severity and knowledge-gap flag and records
 `risk_item.updated`. The residual scores follow only while the item has no
-mitigation and its residual scores were never changed. An acceptance is kept when the
+mitigation in place (a planned one does not count) and its residual scores were never
+changed. An acceptance is kept when the
 score stays the same or falls, and `assess` prints a line asking you to review the
 item. When the inherent score rises, the acceptance is withdrawn: it was given for the
 lower score. The item is no longer accepted, its rationale and `accepted_by` are
 cleared, the `risk_item.updated` audit entry records `acceptance_withdrawn` with who had
 accepted, and gate G3 fails for the item while its residual score is above the
-threshold. Accept it again with `riskforge risk accept` if the rationale still holds. `assess` never removes an
+threshold. Accept it again with `riskforge risk accept` if the rationale still holds. `risk mitigate`
+does the same when it sets a residual score above the one the risk had. `assess` never removes an
 item: if a question is now answered `no` or `skip`, or left out of the answers file,
 its item stays and is listed so you can review it. A register that RiskForge 1.1.3
 already doubled keeps its duplicates: `assess` updates the first item for each
@@ -396,7 +408,7 @@ FAIL gates block export unless you pass `--force`. WARN gates are advisory.
 | Code | Meaning |
 |---|---|
 | 0 | Success or valid |
-| 1 | A validation gate that fails without `--force`; `validate` finding a change in progress or unfinished; `verify` finding a change in progress (`txn.json`) whose recovered state has no finding; a command that waited more than 120 seconds for another `riskforge` process to release the project; an export that could not be built (nothing is written); or an unexpected crash (prints a traceback) |
+| 1 | A validation gate that fails without `--force`; an interactive `assess` stopped with Ctrl+C before the last question (the answers given are saved); `validate` finding a change in progress or unfinished; `verify` finding a change in progress (`txn.json`) whose recovered state has no finding; a command that waited more than 120 seconds for another `riskforge` process to release the project; an export that could not be built (nothing is written); or an unexpected crash (prints a traceback) |
 | 2 | Integrity failure: audit chain corrupt or tampered, a register or system file changed outside RiskForge, a deleted or cut-off log, an RMF file that does not match its digest, signatures, chain proof or receipt, a receipt the audit log or the file's chain proof no longer holds, a change in progress whose recovered state has a finding, a `txn.json` that RiskForge did not write, or a receipt, RMF, sign-off or audit entry signature that fails or is not from a trusted key; with `verify --strict`, also any integrity warning. Commands that change or export data exit 2 on such a project and change nothing |
 | 3 | Usage or input error: unknown option or command, bad option value, missing or malformed input file, unknown system or risk id, no project, no risk register yet, project already exists, `system classify` without `--confirm`, `system describe` without an option, an `export --sign` or `--public-key` value that is not a usable Ed25519 key file, an export of a project with a signed audit entry whose public key was not given with `--public-key`, an export output directory that is missing or cannot be written, `verify --strict` with `--file`, a receipt file that is not JSON or not a receipt, a `--trusted-key` file that is not an Ed25519 public key, an existing `receipt -o` file, or interactive `assess` without a terminal |
 

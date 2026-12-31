@@ -185,10 +185,10 @@ def mitigate_risk(
         description=description, control_type=control_type, owner=owner, status=status
     )
 
-    async def _mitigate(store: FileStore) -> RiskItem:
+    async def _mitigate(store: FileStore) -> tuple[RiskItem, bool]:
         await read_register_or_fail(store, system_id)
         engine = RiskEngine(store, AuditEngine(store, AuditActor(type="human", identity=actor)))
-        return await engine.add_mitigation(
+        item = await engine.add_mitigation(
             system_id,
             risk_id,
             mitigation,
@@ -196,9 +196,11 @@ def mitigate_risk(
             residual_severity,
             recorded_by=actor,
         )
+        entry = await store.read_last_audit_entry()
+        return item, bool(entry and entry.payload.get("acceptance_withdrawn"))
 
     try:
-        item = run_checked(project_dir, _mitigate)
+        item, withdrawn = run_checked(project_dir, _mitigate)
     except RiskNotFoundError:
         fail(_no_such_risk(system_id, risk_id))
     except AmbiguousRiskIdError as exc:
@@ -212,6 +214,12 @@ def mitigate_risk(
         f"[green]✓[/green] Mitigation added to risk [bold]{str(item.id)[:8]}[/bold].{note} "
         f"Residual: {item.residual_risk_score} ({item.residual_risk_band})."
     )
+    if withdrawn:
+        console.print(
+            "[yellow]![/yellow] The residual score rose, so the acceptance of this risk is "
+            "withdrawn. Accept it again with riskforge risk accept if the rationale still holds.",
+            soft_wrap=True,
+        )
 
 
 _PLANNED_RESIDUAL = (
