@@ -6,6 +6,11 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+### Fixed
+
+- `riskforge assess --answers` wrote each answer as it read the file, so a file it rejected kept the answers that came before the bad one. In the 2.1.0 independent review a file rejected for a severity of 7 had already lowered another risk from 25 to 9, and `validate` went from FAIL to PASS (finding RF01). The whole file is now checked before the register is created or changed. A rejected file exits 3, names every problem on one line and leaves the register, the audit log and the gate results as they were. Library API: `AssessEngine.plan_answers()` checks a parsed answers document and raises `AnswersError`.
+- An answers file with a misspelled key (`applie`), a question id the bank does not have (`HS-999`), an answer with no `applies`, or `add_patterns: "false"` in quotes was accepted: the misspelled answer was skipped, the unknown id gave a warning and exit 0, and the quoted `"false"` was read as true and added pattern risks (finding RF05). Each now exits 3 before anything is written, and a misspelled key or id gets a "did you mean" hint. Answers files that RiskForge 2.1.0 read without a warning still work, except a file that relied on one of these.
+
 ### Security
 
 - `filelock` is now 4.3.0 or later (locked at 4.7.0), which fixes 30 advisories published in December 2026 against 4.2.x, among them one where a lock file another local account created in a shared directory could let two processes hold the same lock. RiskForge keeps its lock in the project's own `.riskforge/` folder. The test-only `pypdf` moves to 7.2.0 or later for CVE-2026-150312. An install that pins `filelock` below 4.3.0 must lift the pin.

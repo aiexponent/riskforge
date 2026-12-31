@@ -182,6 +182,23 @@ the item.
 Question ids come from the bundled question bank (see the files under
 `src/riskforge/_data/question_bank/`).
 
+RiskForge checks the whole file before it writes anything. A file with a mistake exits
+3, names every problem on one line and leaves the register, the audit log and the gate
+results as they were. It refuses:
+
+- a key it does not read, at the top level (`add_patterns` and `answers` only) or in an
+  answer (`applies`, `likelihood` and `severity` only), and suggests the spelling:
+  `applie` gives "did you mean 'applies'?";
+- a question id the bank does not have;
+- an answer with no `applies`, or with a value other than `yes`, `no`, `unknown` or `skip`;
+- `add_patterns` given as anything but `true` or `false`. A quoted `"false"` is text,
+  not a boolean, and is refused instead of being read as true;
+- a likelihood or severity that is not a whole number from 1 to 5.
+
+With `--dimension`, answers for the other dimensions are checked in the same way and
+then left out; `assess` lists their ids. Correct the file and run the command again:
+it applies once.
+
 Running `assess` again, with the same file or interactively, updates the register
 instead of adding to it. Each item is matched to the question or pattern risk it
 came from. An unchanged answer changes nothing and records nothing. A changed

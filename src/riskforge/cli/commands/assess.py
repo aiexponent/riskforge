@@ -40,6 +40,9 @@ _APPLIES_CHOICES = [
     "skip: defer this question (it stays incomplete)",
 ]
 
+# A rejected answers file names at most this many problems on its one line.
+_MAX_PROBLEMS_SHOWN = 10
+
 _BAND_COLOUR = {
     "low": "green",
     "medium": "yellow",
@@ -423,13 +426,6 @@ async def _run_noninteractive(
         fail(f"Could not parse answers file: {answers_path} is not a text file.")
     except yaml.YAMLError as exc:
         fail(f"Could not parse answers file: {' '.join(str(exc).split())}")
-    if not isinstance(answers_doc, dict):
-        fail("Answers file must be a YAML mapping.")
-    answers = answers_doc.get("answers", {}) or {}
-    if not isinstance(answers, dict):
-        fail("'answers' must be a mapping of question id to answer.")
-    add_patterns = bool(answers_doc.get("add_patterns", True))
-
     store = open_project(project_dir)
     async with preflight(store):
         await _assess_from_answers(
@@ -439,9 +435,19 @@ async def _run_noninteractive(
             assessor_role,
             dimension_filter,
             review_months,
-            answers,
-            add_patterns,
+            answers_doc,
         )
+
+
+def _answers_rejected(problems: list[str]) -> str:
+    """One line that names every problem of a rejected answers file."""
+    if len(problems) == 1:
+        return f"{problems[0]} Nothing was written."
+    shown = problems[:_MAX_PROBLEMS_SHOWN]
+    listed = " ".join(f"({number}) {problem}" for number, problem in enumerate(shown, 1))
+    more = len(problems) - len(shown)
+    rest = f" and {more} more." if more else ""
+    return f"The answers file has {len(problems)} problems; nothing was written. {listed}{rest}"
 
 
 async def _assess_from_answers(
@@ -451,13 +457,16 @@ async def _assess_from_answers(
     assessor_role: str,
     dimension_filter: Optional["RiskDimension"],
     review_months: int,
-    answers: dict,
-    add_patterns: bool,
+    answers_doc: object,
 ) -> None:
-    """The non-interactive assessment, run inside the caller's checked unit of work."""
+    """The non-interactive assessment, run inside the caller's checked unit of work.
+
+    The whole answers document is checked before the register is created or changed,
+    so a rejected file leaves the project as it was.
+    """
     from riskforge.cli.errors import fail
     from riskforge.cli.project import read_system_or_fail
-    from riskforge.engine.assess import AssessEngine
+    from riskforge.engine.assess import AnswersError, AssessEngine
     from riskforge.engine.audit import AuditEngine
     from riskforge.engine.risk import RiskEngine
     from riskforge.models.audit import AuditActor
@@ -472,27 +481,21 @@ async def _assess_from_answers(
     assess = AssessEngine(Path(_data_pkg.__file__).parent)
 
     system = await read_system_or_fail(store, system_id)
+    try:
+        plan = assess.plan_answers(answers_doc, dimension_filter)
+    except AnswersError as exc:
+        fail(_answers_rejected(exc.problems))
 
-    register, created = await risk_engine.create_register(
-        system_id, assessor_name, assessor_role, review_months
-    )
-    if not created and register.items:
-        _print_existing_register(register)
-
-    # Pattern injection (identical to the interactive path)
+    # Pattern items are built before anything is written, like the answers.
     category_str = str(system.annex_iii_category.value) if system.annex_iii_category else ""
     matched_patterns = assess.match_patterns(category_str, system.purpose)
-    counts = {"added": 0, "updated": 0, "unchanged": 0}
-    attention: list[UpsertResult] = []
-    answered_no_or_skip: set[str] = set()
-    if add_patterns:
+    pattern_items: list[RiskItem] = []
+    if plan.add_patterns:
         for pattern in matched_patterns:
             for risk_spec in pattern.get("risks", []):
                 lh_hint = risk_spec.get("likelihood_hint", 3)
                 sv_hint = risk_spec.get("severity_hint", 3)
-                await _apply(
-                    risk_engine,
-                    system_id,
+                pattern_items.append(
                     RiskItem(
                         dimension=RiskDimension(risk_spec["dimension"]),
                         title=risk_spec["title"][:120],
@@ -506,62 +509,38 @@ async def _assess_from_answers(
                         nist_rmf_ref=risk_spec.get("nist_rmf_ref", ""),
                         iso42001_ref=risk_spec.get("iso42001_ref", ""),
                         tags=[f"pattern:{pattern['pattern_id']}"],
-                    ),
-                    counts,
-                    attention,
+                    )
                 )
 
-    dims_to_run = [dimension_filter] if dimension_filter else list(RiskDimension)
+    register, created = await risk_engine.create_register(
+        system_id, assessor_name, assessor_role, review_months
+    )
+    if not created and register.items:
+        _print_existing_register(register)
 
+    counts = {"added": 0, "updated": 0, "unchanged": 0}
+    attention: list[UpsertResult] = []
+    for item in pattern_items:
+        await _apply(risk_engine, system_id, item, counts, attention)
+
+    answered_no_or_skip: set[str] = set()
     gaps_added = 0
     skipped = 0
-    leftover = set(answers)
-    for dim in dims_to_run:
-        for question in assess.load_questions(dim):
-            qid = question.get("id", "")
-            leftover.discard(qid)
-            ans = answers.get(qid)
-            if ans is None:
-                answered_no_or_skip.add(qid)
+    for answer in plan.answers:
+        if answer.item is None:
+            answered_no_or_skip.add(answer.question_id)
+            if answer.applies != "no":
                 skipped += 1
-                continue
-            if not isinstance(ans, dict):
-                fail(f"Answer for {qid} must be a mapping.")
-            # YAML parses bare yes/no as booleans; normalise them back.
-            raw_applies = ans.get("applies", "skip")
-            if raw_applies is True:
-                applies = "yes"
-            elif raw_applies is False:
-                applies = "no"
-            else:
-                applies = str(raw_applies).lower()
-            if applies == "no":
-                answered_no_or_skip.add(qid)
-                continue
-            if applies == "skip":
-                answered_no_or_skip.add(qid)
-                skipped += 1
-                continue
-            if applies == "unknown":
-                item = assess.knowledge_gap_item(question, dim)
-                gaps_added += 1
-            elif applies == "yes":
-                if "likelihood" not in ans or "severity" not in ans:
-                    fail(f"Answer for {qid} has applies: yes but no likelihood/severity.")
-                likelihood = _answer_score(qid, "likelihood", ans["likelihood"])
-                severity = _answer_score(qid, "severity", ans["severity"])
-                item = assess.question_to_risk_item(question, dim, likelihood, severity)
-            else:
-                fail(
-                    f"Answer for {qid} has invalid applies '{applies}' "
-                    "(use yes, no, unknown, or skip)."
-                )
-            await _apply(risk_engine, system_id, item, counts, attention)
+            continue
+        if answer.applies == "unknown":
+            gaps_added += 1
+        await _apply(risk_engine, system_id, answer.item, counts, attention)
 
-    if leftover:
+    if plan.outside_dimensions:
         console.print(
-            f"[yellow]![/yellow] Ignored {len(leftover)} answer id(s) not in the question bank "
-            f"for the selected dimension(s): {', '.join(sorted(leftover))}"
+            f"[yellow]![/yellow] Ignored {len(plan.outside_dimensions)} answer id(s) for a "
+            "question outside the selected dimension(s): "
+            f"{', '.join(sorted(plan.outside_dimensions))}"
         )
 
     register_now = await store.read_register(system_id)
@@ -686,12 +665,3 @@ def _print_review_notices(
             f"{', '.join(str(item.id)[:8] for item in group)}. assess updates only the first; "
             "review them with riskforge risk list."
         )
-
-
-def _answer_score(qid: str, name: str, value: object) -> int:
-    """A 1-5 score from the answers file, or exit 3 naming the bad value."""
-    from riskforge.cli.errors import fail
-
-    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 5:
-        fail(f"Answer for {qid} has {name} {value!r}; use a whole number from 1 to 5.")
-    return value
