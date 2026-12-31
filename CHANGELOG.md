@@ -6,6 +6,10 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+### Security
+
+- `filelock` is now 4.3.0 or later (locked at 4.7.0), which fixes 30 advisories published in December 2026 against 4.2.x, among them one where a lock file another local account created in a shared directory could let two processes hold the same lock. RiskForge keeps its lock in the project's own `.riskforge/` folder. The test-only `pypdf` moves to 7.2.0 or later for CVE-2026-150312. An install that pins `filelock` below 4.3.0 must lift the pin.
+
 ## [2.1.0] - 2026-11-07
 
 Upgrade note: the JSON export is now RMF schema 1.2.0, which RiskForge 2.0.0 does not read: its `riskforge verify --file` exits 3 on a 1.2.0 file. Upgrade every reviewer who checks exported files at the same time. Files written by 2.0.0 (schema 1.1.0) and 1.1.3 (schema 1.0.0) keep verifying.

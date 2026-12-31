@@ -25,7 +25,7 @@ cryptography==50.0.1
     # via riskforge
 cssselect2==0.10.1
     # via weasyprint
-filelock==4.2.8
+filelock==4.7.0
     # via riskforge
 fonttools==4.65.0
     # via weasyprint
