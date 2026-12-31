@@ -177,6 +177,8 @@ def test_changed_score_on_a_mitigated_item_keeps_its_residual(tmp_path: Path) ->
             "Model Risk",
             "--by",
             "Alice, Lead",
+            "--status",
+            "implemented",
             "--residual-likelihood",
             "2",
             "--residual-severity",

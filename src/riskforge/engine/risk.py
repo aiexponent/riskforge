@@ -35,6 +35,14 @@ class RationaleRequiredError(ValueError):
     """Raised when a risk is accepted without a rationale."""
 
 
+class PlannedControlError(ValueError):
+    """Raised when a planned mitigation comes with a residual score.
+
+    A control that is not in place yet has not lowered the risk, so it cannot lower the
+    residual score gate G3 reads.
+    """
+
+
 UpsertOutcome = Literal["added", "updated", "unchanged"]
 
 
@@ -236,12 +244,23 @@ class RiskEngine:
         """Append a mitigation to a risk item and optionally re-score residual risk.
 
         ``recorded_by``, when given, is stored on the mitigation in the same change.
+        The residual scores can be set only with a mitigation whose status is
+        ``implemented`` or ``verified``: a ``planned`` control is recorded, and the
+        residual score stays where it is until the control is in place.
 
         Raises
         ------
         ActorNameError
             If the mitigation's ``recorded_by`` is blank or not one line of text.
+        PlannedControlError
+            If a residual score is given with a ``planned`` mitigation. Nothing is written.
         """
+        if mitigation.status == "planned" and (
+            residual_likelihood is not None or residual_severity is not None
+        ):
+            raise PlannedControlError(
+                "A planned control cannot change the residual score: it is not in place yet."
+            )
         name = recorded_by if recorded_by is not None else mitigation.recorded_by
         if name is not None:
             name = require_actor_name(name)

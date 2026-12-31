@@ -303,3 +303,64 @@ def test_an_unknown_answer_records_and_shows_how_it_was_scored(tmp_path: Path) -
     assert again.returncode == 0, again.output
     item = next(i for i in _register(tmp_path, sid)["items"] if i["tags"][0] == "TR-001")
     assert (item["knowledge_gap"], item["knowledge_gap_reason"]) == (False, "")
+
+
+# --- a planned control cannot lower the residual score (finding RF03, 2.1.0 review) -------
+
+
+def _validate(project: Path, sid: str):
+    return run_rf(["validate", sid, "--project-dir", str(project)])
+
+
+def test_a_planned_control_cannot_change_the_residual_score(tmp_path: Path) -> None:
+    sid, rid = _init_and_assess(tmp_path)  # PR-001 at 4 x 4: above the threshold
+    before = _register_path(tmp_path, sid).read_bytes()
+    log = (tmp_path / ".riskforge" / "audit.jsonl").read_bytes()
+
+    for status in ([], ["--status", "planned"]):
+        for scores in (
+            ["--residual-likelihood", "1", "--residual-severity", "2"],
+            ["--residual-likelihood", "1"],
+            ["--residual-severity", "2"],
+        ):
+            result = _mitigate(tmp_path, sid, rid, "--by", "Casey", *status, *scores)
+            assert result.returncode == 3, result.output
+            assert "A planned control cannot change the residual score" in result.output
+            assert "--status implemented" in " ".join(result.output.split())
+            assert len(result.stderr.strip().splitlines()) == 1, result.stderr
+
+    assert _register_path(tmp_path, sid).read_bytes() == before
+    assert (tmp_path / ".riskforge" / "audit.jsonl").read_bytes() == log
+    assert f"{rid[:8]}" in _validate(tmp_path, sid).output
+
+
+def test_a_planned_control_is_recorded_and_leaves_gate_g3_failing(tmp_path: Path) -> None:
+    sid, rid = _init_and_assess(tmp_path)
+    result = _mitigate(tmp_path, sid, rid, "--by", "Casey")
+    assert result.returncode == 0, result.output
+    item = _register(tmp_path, sid)["items"][0]
+    assert item["mitigations"][0]["status"] == "planned"
+    assert (item["residual_likelihood"], item["residual_severity"]) == (4, 4)
+    assert rid[:8] in _validate(tmp_path, sid).output
+
+
+@pytest.mark.parametrize("status", ["implemented", "verified"])
+def test_a_control_in_place_can_lower_the_residual_score(tmp_path: Path, status: str) -> None:
+    sid, rid = _init_and_assess(tmp_path)
+    result = _mitigate(
+        tmp_path,
+        sid,
+        rid,
+        "--by",
+        "Casey",
+        "--status",
+        status,
+        "--residual-likelihood",
+        "1",
+        "--residual-severity",
+        "2",
+    )
+    assert result.returncode == 0, result.output
+    item = _register(tmp_path, sid)["items"][0]
+    assert (item["residual_likelihood"], item["residual_severity"]) == (1, 2)
+    assert rid[:8] not in _validate(tmp_path, sid).output

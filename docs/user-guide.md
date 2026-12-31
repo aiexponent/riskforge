@@ -98,7 +98,8 @@ riskforge assess <system-id> \
 riskforge risk list <system-id>
 riskforge risk mitigate <system-id> <risk-id> \
   -m "Remove postcode feature; add demographic parity monitoring" \
-  -c preventive --owner "ML Platform" --residual-likelihood 2 --residual-severity 3 \
+  -c preventive --owner "ML Platform" --status implemented \
+  --residual-likelihood 2 --residual-severity 3 \
   --by "Dr. Lena Fischer, AI Governance Lead"
 riskforge risk accept <system-id> <risk-id> --rationale "Residual within appetite after controls." \
   --by "Dr. Lena Fischer, AI Governance Lead"
@@ -228,7 +229,7 @@ question or pattern risk and lists the others so you can review them.
 | `riskforge system describe <id> [--intended-user U]... [--input I]... [--output O]... [--deployment-context TEXT] [--provider-contact TEXT]` | Set the system description on the system and its register, audited as `system.described`. Only the options given change, and a repeatable option replaces its list. Gate G5 warns while any of these fields is empty. |
 | `riskforge assess <id> -a NAME -r ROLE [--dimension DIM] [--answers FILE] [--review-months N]` | Run the assessment, interactive or from an answers file. The first run creates the register, with its review date `N` calendar months after the assessment (default 12, at least 1): 4 November 2026 plus 12 months is 4 November 2027, and a day the month does not have becomes its last day. |
 | `riskforge risk list <id> [-d DIMENSION]` | List risk items: id, dimension, title, inherent score and band, residual score (the score gate G3 compares with the risk-appetite threshold) and whether it is accepted. |
-| `riskforge risk mitigate <id> <risk-id> -m DESC -c TYPE --owner OWNER --by NAME [--status S] [--residual-likelihood N] [--residual-severity N]` | Add a mitigation and optionally re-score residual risk, audited, with who recorded it. |
+| `riskforge risk mitigate <id> <risk-id> -m DESC -c TYPE --owner OWNER --by NAME [--status S] [--residual-likelihood N] [--residual-severity N]` | Add a mitigation, audited, with who recorded it. `--status` is `planned` (the default), `implemented` or `verified`. With `implemented` or `verified` the command can also re-score the residual risk. A planned control is not in place yet, so it cannot change the residual score: `--residual-likelihood` or `--residual-severity` with a planned control exits 3 and writes nothing. Record the planned control without them; the risk stays open until the control is in place and re-scored, or the risk is accepted. |
 | `riskforge risk accept <id> <risk-id> -r RATIONALE --by NAME` | Accept a residual risk with a documented rationale, audited, with who accepted it. |
 | `riskforge tests generate <id>` | Derive Article 9(6) to 9(8) test requirements from knowledge-gap risks and risks whose inherent score is 9 or more, and save them on the register. Each names a metric and what it measures: the metric of the bank question that made the risk, or of its dimension for a pattern or manual risk. The threshold is yours to set before testing, so each reads "set by the provider before testing", and each cites Art.9(8). Run it before `export`: the export carries the saved requirements. |
 | `riskforge validate <id> [--force]` | Run the 8 readiness gates. A FAIL gate exits 1; `--force` makes it exit 0 instead. `validate` never exports: `export` takes its own `--force`. |
@@ -379,7 +380,7 @@ riskforge verify --receipt receipt-2026-q4.json --trusted-key k.pem.pub
 |---|---|---|
 | G1 | All 8 dimensions have at least one entry | FAIL |
 | G2 | Article 6(2) self-classification documented | FAIL |
-| G3 | Residual score above the risk-appetite threshold must be reduced (re-scored with `risk mitigate --residual-likelihood`/`--residual-severity`) or accepted; adding a mitigation without re-scoring does not clear it | FAIL |
+| G3 | Residual score above the risk-appetite threshold must be reduced (re-scored with `risk mitigate --status implemented --residual-likelihood`/`--residual-severity`, or `--status verified`) or accepted; adding a mitigation without re-scoring does not clear it, and a planned control cannot re-score | FAIL |
 | G4 | Knowledge gaps have test requirements | WARN |
 | G5 | System metadata complete: FAIL without a name, version, purpose or provider; WARN while the intended users, inputs, outputs, deployment context or provider contact is empty | FAIL / WARN |
 | G6 | Assessor identity recorded | FAIL |

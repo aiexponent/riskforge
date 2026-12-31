@@ -129,21 +129,42 @@ def mitigate_risk(
         ..., "--control-type", "-c", help="preventive | detective | corrective"
     ),
     owner: str = typer.Option(..., "--owner", help="Team or person accountable for the control"),
-    status: str = typer.Option("planned", "--status", help="planned | implemented | verified"),
+    status: str = typer.Option(
+        "planned",
+        "--status",
+        help="planned | implemented | verified. A planned control cannot change the residual score",
+    ),
     residual_likelihood: Optional[int] = typer.Option(
-        None, "--residual-likelihood", min=1, max=5, help="Post-mitigation likelihood (1-5)"
+        None,
+        "--residual-likelihood",
+        min=1,
+        max=5,
+        help="Likelihood (1-5) with the control in place; needs --status implemented or verified",
     ),
     residual_severity: Optional[int] = typer.Option(
-        None, "--residual-severity", min=1, max=5, help="Post-mitigation severity (1-5)"
+        None,
+        "--residual-severity",
+        min=1,
+        max=5,
+        help="Severity (1-5) with the control in place; needs --status implemented or verified",
     ),
     by: Optional[str] = typer.Option(None, "--by", help=_BY_HELP),
     project_dir: Path = typer.Option(Path("."), "--project-dir"),
 ) -> None:
-    """Add a mitigation to a risk item, optionally re-scoring residual risk."""
+    """Add a mitigation to a risk item.
+
+    With --status implemented or verified it can also re-score the residual risk.
+    A planned control is recorded without changing the residual score.
+    """
     from riskforge.cli.errors import fail
     from riskforge.cli.project import read_register_or_fail, run_checked
     from riskforge.engine.audit import AuditEngine
-    from riskforge.engine.risk import AmbiguousRiskIdError, RiskEngine, RiskNotFoundError
+    from riskforge.engine.risk import (
+        AmbiguousRiskIdError,
+        PlannedControlError,
+        RiskEngine,
+        RiskNotFoundError,
+    )
     from riskforge.models.audit import AuditActor
     from riskforge.models.risk import Mitigation
 
@@ -155,6 +176,9 @@ def mitigate_risk(
         raise typer.BadParameter(
             "must be planned, implemented or verified.", param_hint="'--status'"
         )
+
+    if status == "planned" and (residual_likelihood is not None or residual_severity is not None):
+        fail(_PLANNED_RESIDUAL)
 
     actor = _resolve_actor(by)
     mitigation = Mitigation(
@@ -179,6 +203,8 @@ def mitigate_risk(
         fail(_no_such_risk(system_id, risk_id))
     except AmbiguousRiskIdError as exc:
         fail(exc.args[0])
+    except PlannedControlError:
+        fail(_PLANNED_RESIDUAL)
 
     vague = " [yellow](flagged vague: replace with a specific control)[/yellow]"
     note = vague if item.mitigations[-1].is_vague else ""
@@ -186,6 +212,13 @@ def mitigate_risk(
         f"[green]✓[/green] Mitigation added to risk [bold]{str(item.id)[:8]}[/bold].{note} "
         f"Residual: {item.residual_risk_score} ({item.residual_risk_band})."
     )
+
+
+_PLANNED_RESIDUAL = (
+    "A planned control cannot change the residual score: it is not in place yet. Record it "
+    "without --residual-likelihood and --residual-severity, or pass --status implemented "
+    "(or verified) when the control is in place. Nothing was written."
+)
 
 
 def _no_such_risk(system_id: str, risk_id: str) -> str:
