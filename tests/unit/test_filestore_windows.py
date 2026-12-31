@@ -58,8 +58,11 @@ def test_stored_files_are_opened_in_binary_mode(
 
     def recording_open(path, flags, *args, **kwargs):  # noqa: ANN001, ANN202
         name = Path(path).name
-        # The lock file is filelock's and temporary files are tempfile's (binary on Windows).
-        if not Path(path).is_dir() and name != "audit.lock" and not name.endswith(".tmp"):
+        # The lock file and filelock's own probe files (".filelock-probe-<id>", written
+        # since filelock 4.3) are filelock's, and temporary files are tempfile's (binary
+        # on Windows). Only the files RiskForge opens are checked.
+        theirs = name == "audit.lock" or name.startswith(".filelock-") or name.endswith(".tmp")
+        if not Path(path).is_dir() and not theirs:
             file_flags.append((name, flags))
         return real_open(path, flags & ~WINDOWS_O_BINARY, *args, **kwargs)
 
