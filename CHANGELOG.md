@@ -6,6 +6,10 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
+### Changed
+
+- A re-assessment that raises a risk's inherent score now withdraws its acceptance. In the 2.1.0 independent review a risk accepted at 16 "for a pilot" was re-scored to 25, stayed accepted with the old rationale, and every gate passed; only a line on the terminal asked for a review (finding RF02). The item is now no longer accepted, its rationale and `accepted_by` are cleared, and the `risk_item.updated` audit entry records `acceptance_withdrawn`, a hash of the rationale and who had accepted. Gate G3 fails for it while its residual score is above the threshold, in `validate` and `export` and in any later run. Accept it again with `riskforge risk accept`. An acceptance is kept when the score stays the same or falls. The register and export formats are unchanged.
+
 ### Fixed
 
 - `riskforge assess --answers` wrote each answer as it read the file, so a file it rejected kept the answers that came before the bad one. In the 2.1.0 independent review a file rejected for a severity of 7 had already lowered another risk from 25 to 9, and `validate` went from FAIL to PASS (finding RF01). The whole file is now checked before the register is created or changed. A rejected file exits 3, names every problem on one line and leaves the register, the audit log and the gate results as they were. Library API: `AssessEngine.plan_answers()` checks a parsed answers document and raises `AnswersError`.

@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 import hashlib
 from datetime import UTC, datetime
-from typing import Literal, NamedTuple
+from typing import Any, Literal, NamedTuple
 
 from riskforge.engine.actor import require_actor_name
 from riskforge.engine.audit import AuditEngine
@@ -306,7 +306,12 @@ class RiskEngine:
         likelihood, severity, knowledge-gap flag and reason of the first matching item and
         records ``risk_item.updated`` with ``reason: "reassessment"``. Residual scores
         follow the new scores only while the item has no mitigation and its residual
-        scores still equal its inherent ones. An acceptance is kept. Nothing is removed:
+        scores still equal its inherent ones. An acceptance is kept unless the inherent
+        score rises: it was given for the lower score, so it is withdrawn (``accepted``
+        false, rationale and ``accepted_by`` cleared) and the entry records
+        ``acceptance_withdrawn`` with a hash of the rationale and who had accepted.
+        The item then counts as open again when its residual score is above the
+        threshold. Nothing is removed:
         when several items share the origin (a register re-run under 1.1.3), only the
         first is updated and ``matches`` says how many there are.
 
@@ -355,24 +360,31 @@ class RiskEngine:
             if residual_follows:
                 existing.residual_likelihood = proposed.likelihood
                 existing.residual_severity = proposed.severity
+            details: dict[str, Any] = {
+                "risk_item_id": str(existing.id),
+                "old_score": previous.risk_score,
+                "new_score": existing.risk_score,
+                "reason": "reassessment",
+                "old_likelihood": int(previous.likelihood),
+                "new_likelihood": int(existing.likelihood),
+                "old_severity": int(previous.severity),
+                "new_severity": int(existing.severity),
+                "old_knowledge_gap": previous.knowledge_gap,
+                "new_knowledge_gap": existing.knowledge_gap,
+            }
+            if previous.accepted and existing.risk_score > previous.risk_score:
+                existing.accepted = False
+                existing.acceptance_rationale = ""
+                existing.accepted_by = None
+                details["acceptance_withdrawn"] = True
+                details["withdrawn_rationale_hash"] = self._hash_rationale(
+                    previous.acceptance_rationale
+                )
+                if previous.accepted_by is not None:
+                    details["withdrawn_accepted_by"] = previous.accepted_by
             await self._storage.write_register(system_id, register)
             self._audit.wrote_register(system_id)
-            await self._audit.record(
-                "risk_item.updated",
-                system_id,
-                {
-                    "risk_item_id": str(existing.id),
-                    "old_score": previous.risk_score,
-                    "new_score": existing.risk_score,
-                    "reason": "reassessment",
-                    "old_likelihood": int(previous.likelihood),
-                    "new_likelihood": int(existing.likelihood),
-                    "old_severity": int(previous.severity),
-                    "new_severity": int(existing.severity),
-                    "old_knowledge_gap": previous.knowledge_gap,
-                    "new_knowledge_gap": existing.knowledge_gap,
-                },
-            )
+            await self._audit.record("risk_item.updated", system_id, details)
             return UpsertResult("updated", existing, previous, len(matching))
 
     @staticmethod

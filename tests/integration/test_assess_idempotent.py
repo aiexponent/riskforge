@@ -198,35 +198,73 @@ def test_changed_score_on_a_mitigated_item_keeps_its_residual(tmp_path: Path) ->
     assert len(item["mitigations"]) == 1
 
 
-def test_changed_score_on_an_accepted_item_keeps_the_acceptance(tmp_path: Path) -> None:
+def _accept(tmp_path: Path, sid: str, risk_id: str) -> None:
+    accepted = run_rf(
+        ["risk", "accept", sid, risk_id[:8], "-r", "Reviewed at this score.", "--by"]
+        + ["Alice, Lead", "--project-dir", str(tmp_path)]
+    )
+    assert accepted.returncode == 0, accepted.output
+
+
+def _validate(tmp_path: Path, sid: str):
+    return run_rf(["validate", sid, "--project-dir", str(tmp_path)])
+
+
+def test_a_raised_score_withdraws_the_acceptance(tmp_path: Path) -> None:
+    """Finding RF02 of the 2.1.0 independent review: an acceptance outlived a higher score."""
     sid = _init(tmp_path)
     assert _assess(tmp_path, sid, ANSWERS).returncode == 0
     target = _item(tmp_path, "DI-001")
-    accepted = run_rf(
-        [
-            "risk",
-            "accept",
-            sid,
-            target["id"][:8],
-            "-r",
-            "Reviewed.",
-            "--by",
-            "Alice, Lead",
-            "--project-dir",
-            str(tmp_path),
-        ]
-    )
-    assert accepted.returncode == 0, accepted.output
+    old_score = target["likelihood"] * target["severity"]
+    _accept(tmp_path, sid, target["id"])
+    open_before = _validate(tmp_path, sid).output.count(target["id"][:8])
+    assert open_before == 0
+
     changed = _answers_with(tmp_path, DI_001={"applies": "yes", "likelihood": 5, "severity": 5})
     result = _assess(tmp_path, sid, changed)
+
     assert result.returncode == 0, result.output
     notice = _notice(result.output, target["id"][:8])
     assert "likelihood 4 to 5" in notice and "severity" not in notice, notice
+    assert f"Its acceptance was given for a score of {old_score} and is withdrawn." in notice
+    assert "Accept it again with riskforge risk accept" in notice, notice
+    item = _item(tmp_path, "DI-001")
+    assert item["accepted"] is False
+    assert item["acceptance_rationale"] == ""
+    assert "accepted_by" not in item
+    assert (item["likelihood"], item["severity"]) == (5, 5)
+    entry = _entries(tmp_path)[-1]
+    assert entry["event"] == "risk_item.updated"
+    assert entry["payload"]["acceptance_withdrawn"] is True
+    assert entry["payload"]["withdrawn_accepted_by"] == "Alice, Lead"
+    assert len(entry["payload"]["withdrawn_rationale_hash"]) == 16
+    assert "Reviewed at this score." not in json.dumps(entry)
+
+    # A later command, in a new process, still sees the item as open.
+    checked = _validate(tmp_path, sid)
+    assert checked.returncode == 1, checked.output
+    assert target["id"][:8] in checked.output
+    assert run_rf(["verify", "--project-dir", str(tmp_path)]).returncode == 0
+
+    _accept(tmp_path, sid, target["id"])
+    assert target["id"][:8] not in _validate(tmp_path, sid).output
+    assert _item(tmp_path, "DI-001")["accepted"] is True
+
+
+def test_a_lowered_or_equal_score_keeps_the_acceptance(tmp_path: Path) -> None:
+    sid = _init(tmp_path)
+    assert _assess(tmp_path, sid, ANSWERS).returncode == 0
+    target = _item(tmp_path, "DI-001")
+    _accept(tmp_path, sid, target["id"])
+    lower = {"applies": "yes", "likelihood": target["likelihood"] - 1, "severity": 5}
+    result = _assess(tmp_path, sid, _answers_with(tmp_path, DI_001=lower))
+    assert result.returncode == 0, result.output
+    notice = _notice(result.output, target["id"][:8])
     assert "It is accepted; review its residual score and acceptance." in notice, notice
     item = _item(tmp_path, "DI-001")
     assert item["accepted"] is True
-    assert item["acceptance_rationale"] == "Reviewed."
-    assert (item["likelihood"], item["severity"]) == (5, 5)
+    assert item["acceptance_rationale"] == "Reviewed at this score."
+    assert "acceptance_withdrawn" not in _entries(tmp_path)[-1]["payload"]
 
 
 def test_answer_changed_to_no_keeps_the_item(tmp_path: Path) -> None:

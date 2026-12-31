@@ -204,8 +204,13 @@ instead of adding to it. Each item is matched to the question or pattern risk it
 came from. An unchanged answer changes nothing and records nothing. A changed
 answer updates the item's likelihood, severity and knowledge-gap flag and records
 `risk_item.updated`. The residual scores follow only while the item has no
-mitigation and its residual scores were never changed. An acceptance is kept, and
-`assess` prints a line asking you to review the item. `assess` never removes an
+mitigation and its residual scores were never changed. An acceptance is kept when the
+score stays the same or falls, and `assess` prints a line asking you to review the
+item. When the inherent score rises, the acceptance is withdrawn: it was given for the
+lower score. The item is no longer accepted, its rationale and `accepted_by` are
+cleared, the `risk_item.updated` audit entry records `acceptance_withdrawn` with who had
+accepted, and gate G3 fails for the item while its residual score is above the
+threshold. Accept it again with `riskforge risk accept` if the rationale still holds. `assess` never removes an
 item: if a question is now answered `no` or `skip`, or left out of the answers file,
 its item stays and is listed so you can review it. A register that RiskForge 1.1.3
 already doubled keeps its duplicates: `assess` updates the first item for each
@@ -421,8 +426,9 @@ To re-run an assessment on a model change without a human at the terminal, keep 
 `answers.yaml` next to the project and run
 `riskforge assess <id> -a NAME -r ROLE --answers answers.yaml`, then
 `riskforge tests generate <id>` and `riskforge validate <id>`. The re-run updates
-the items it created earlier and adds none twice; an accepted item whose answer
-changed stays accepted and is listed for review (see
+the items it created earlier and adds none twice; an accepted item whose score
+rose is no longer accepted, so `validate` fails until someone accepts it again or
+lowers its residual score, and every changed item is listed for review (see
 [Non-interactive assessment](#non-interactive-assessment)).
 
 Only one process or person should change a project at a time. RiskForge serializes
@@ -634,8 +640,8 @@ category but not the self-classification confirmation. Run
 **How do I re-assess on a model change?** Keep an `answers.yaml` and run
 `riskforge assess <id> -a NAME -r ROLE --answers answers.yaml`, then
 `tests generate`, `validate` and `export`. The re-run updates the existing items
-instead of adding them again, and never removes one: review the items it lists,
-and the accepted items whose scores changed, before you export.
+instead of adding them again, and never removes one: review the items it lists
+before you export. An acceptance does not carry over to a higher score.
 
 **How do I show later that the history was not rewritten?** Run
 `riskforge receipt <id> --output FILE` after an export and keep the file somewhere

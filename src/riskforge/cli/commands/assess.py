@@ -592,7 +592,10 @@ async def _apply(
         stored.likelihood,
         stored.severity,
     )
-    if result.outcome == "updated" and (stored.mitigations or stored.accepted or rescored):
+    withdrawn = result.previous is not None and result.previous.accepted
+    if result.outcome == "updated" and (
+        stored.mitigations or stored.accepted or rescored or withdrawn
+    ):
         attention.append(result)
 
 
@@ -640,11 +643,20 @@ def _print_review_notices(
         review = "its residual score and acceptance" if item.accepted else "its residual score"
         title = item.title if len(item.title) <= 60 else f"{item.title[:57]}..."
         changed = _what_changed(result.previous, item) if result.previous else "changed"
-        console.print(
+        head = (
             f"[yellow]![/yellow] {str(item.id)[:8]} {escape(title)}: {changed} (inherent score "
-            f"{item.risk_score}, residual {item.residual_risk_score}). "
-            f"It {' and '.join(reasons)}; review {review}."
+            f"{item.risk_score}, residual {item.residual_risk_score})."
         )
+        if result.previous is not None and result.previous.accepted and not item.accepted:
+            also = f" It {' and '.join(reasons)}; review {review}." if reasons else ""
+            console.print(
+                f"{head} Its acceptance was given for a score of {result.previous.risk_score} "
+                "and is withdrawn. Accept it again with riskforge risk accept if the "
+                f"rationale still holds.{also}",
+                soft_wrap=True,
+            )
+            continue
+        console.print(f"{head} It {' and '.join(reasons)}; review {review}.")
     kept = sorted(
         {
             item.tags[0]
