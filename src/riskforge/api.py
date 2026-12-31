@@ -10,7 +10,13 @@ embeds the engine does not load the command line or the PDF stack.
 
 from __future__ import annotations
 
-from riskforge.engine.assess import AssessEngine, keyword_matches
+from riskforge.engine.assess import (
+    AnswerPlan,
+    AnswersError,
+    AssessEngine,
+    PlannedAnswer,
+    keyword_matches,
+)
 from riskforge.engine.audit import AuditEngine
 from riskforge.engine.diff import FieldChange, ItemChange, RegisterDiff, diff_registers
 from riskforge.engine.export import (
@@ -101,6 +107,8 @@ __all__ = [
     "AISystem",
     "AmbiguousRiskIdError",
     "AnnexIIICategory",
+    "AnswerPlan",
+    "AnswersError",
     "AssessEngine",
     "AuditActor",
     "AuditEngine",
@@ -126,6 +134,7 @@ __all__ = [
     "Mitigation",
     "NumberTooLongError",
     "PendingChangeError",
+    "PlannedAnswer",
     "PluginRegistry",
     "ProjectExistsError",
     "ProjectNotFoundError",

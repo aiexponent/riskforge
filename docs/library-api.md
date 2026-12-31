@@ -48,6 +48,9 @@ every change in the audit chain inside one unit of work.
 - `AssessEngine`: `AssessEngine()` reads the bundled question bank and patterns
   (`load_questions`, `load_patterns`, `match_patterns`). Pass a directory to read your
   own. `keyword_matches` is the rule a pattern keyword follows.
+  `plan_answers(document, dimension=None)` checks a parsed answers file without writing
+  and returns an `AnswerPlan` of `PlannedAnswer` entries, one per question, or raises
+  `AnswersError`, whose `problems` lists every fault in the document.
 - `TestDerivationEngine`: `derive(items)` returns the `TestRequirement` list that
   `RiskEngine.set_test_requirements` saves.
 - `ValidateEngine`: `run(register)` returns one `GateResult` per gate. Each has a

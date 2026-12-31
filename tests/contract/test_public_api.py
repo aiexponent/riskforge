@@ -18,6 +18,9 @@ DOC = REPO / "docs" / "library-api.md"
 PUBLIC = {
     # engines
     "AssessEngine",
+    "AnswerPlan",
+    "AnswersError",
+    "PlannedAnswer",
     "AuditEngine",
     "ExportEngine",
     "RiskEngine",
