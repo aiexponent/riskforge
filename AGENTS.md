@@ -44,7 +44,7 @@ pytest tests/boundary/ -v           # CI job: Import Boundary Enforcement (ADR-0
 bandit -ll -r src/                  # CI job: Security Scan
 ```
 
-`make format` fixes most lint and format failures. `make lint` runs both ruff checks. The Security Scan job also runs `pip-audit` with two documented waivers. If you change dependencies, run it with the same flags as `.github/workflows/ci.yml`.
+`make format` fixes most lint and format failures. `make lint` runs both ruff checks. The Security Scan job also runs `pip-audit` with three documented waivers. If you change dependencies, run it with the same flags as `.github/workflows/ci.yml`.
 
 ## Tests
 
