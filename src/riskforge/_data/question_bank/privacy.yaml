@@ -50,7 +50,7 @@ questions:
     annex_iii_categories: [biometric, employment, health]
     default_likelihood_hint: 3
     default_severity_hint: 4
-    article_refs: []
+    article_refs: ["Art.10(2)(c)"]
     nist_rmf_ref: "MEASURE 2.10"
     iso42001_ref: "Annex A.7"
     regulatory_status: settled
