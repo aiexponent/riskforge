@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-07",
+  "date": "2027-01-01",
   "versions": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v310-x86_64-with-glibc2.39",
-    "riskforge": "RiskForge v2.1.0 | Apache 2.0 | Zero telemetry | aiexponent.com",
+    "python": "3.12.16",
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.41",
+    "riskforge": "RiskForge v2.1.1 | Apache 2.0 | Zero telemetry | aiexponent.com",
     "pypdf": "6.21.4",
     "weasyprint": "70.0"
   },
@@ -45,7 +45,7 @@
             "riskforge",
             "system",
             "classify",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "--confirm",
             "--project-dir",
             "$OUT/run-a/project"
@@ -59,7 +59,7 @@
           "argv": [
             "riskforge",
             "assess",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "--project-dir",
             "$OUT/run-a/project",
             "--assessor-name",
@@ -67,7 +67,7 @@
             "--assessor-role",
             "Head of Model Risk",
             "--answers",
-            "/home/user/riskforge-rel/verification/inputs/answers.yaml",
+            "/verification/inputs/answers.yaml",
             "--review-months",
             "12"
           ],
@@ -81,7 +81,7 @@
             "riskforge",
             "risk",
             "list",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "--project-dir",
             "$OUT/run-a/project"
           ],
@@ -95,8 +95,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "d589bef0-ea61-4d16-9f2f-d6603ee1a663",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "0a1a4061-fc20-481b-81a7-0d2b18f1ac69",
             "--description",
             "Remove attributes 9 (personal status and sex), 13 (age) and 20 (foreign worker) from the model inputs. Keep them in a separate table used only for bias testing.",
             "--control-type",
@@ -124,8 +124,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "d589bef0-ea61-4d16-9f2f-d6603ee1a663",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "0a1a4061-fc20-481b-81a7-0d2b18f1ac69",
             "--description",
             "Measure the association of each remaining input with sex, age band and foreign worker status on the 1000 records, and drop or bin any input with Cramer's V above 0.3.",
             "--control-type",
@@ -149,8 +149,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "8f114d3b-e0f1-4be4-9ccc-0fb2ed11d7ed",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "88768fb8-8e3b-4374-afaf-49bc30b1b0b4",
             "--description",
             "Report record counts and the share of bad class by the sex part of attribute 9, by age band (under 25, 25 to 59, 60 and over) and by foreign worker flag, and state that married and divorced women share one code.",
             "--control-type",
@@ -174,8 +174,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "88979633-71e0-482b-a881-bf48621c76d0",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "936df499-67ce-43b4-a5b3-34b6341d3e1e",
             "--description",
             "Compute demographic parity difference and equal opportunity difference by sex, age band and foreign worker flag on the hold-out set; block release if any difference is above 0.10.",
             "--control-type",
@@ -199,8 +199,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "4d19141a-8d22-4826-a17c-cb1fe3ce15c1",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "8c645bc0-827d-4e6c-8b71-bb3569886a6e",
             "--description",
             "Apply the release gate on demographic parity and equal opportunity difference (above 0.10 blocks release) by sex, age band and foreign worker flag.",
             "--control-type",
@@ -224,8 +224,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "6966164c-554b-4357-9d9e-c438287f0f27",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "8977c1ec-b667-49c6-a2f1-cbcf2df7b63d",
             "--description",
             "Report accuracy, precision, recall, calibration error and cost under the dataset's cost matrix (5 for a bad applicant scored good, 1 for the reverse) per subgroup on the hold-out set.",
             "--control-type",
@@ -249,8 +249,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "c582db0b-3876-4136-94b6-6acc5f3638e6",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "578eced2-a842-49bc-9e25-849932fb1cf2",
             "--description",
             "Before release, test on a recent sample of the lender's own applicants with amounts converted from DM to euro, plus edge cases (extreme amount and duration) and small input perturbations; the cost-weighted error must not exceed the hold-out value by more than 10 percent.",
             "--control-type",
@@ -274,8 +274,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "8b37639c-3b99-44ab-9958-594a5a6efd38",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "8820b3b7-6918-4e2a-b4fb-3b0ec8af976e",
             "--description",
             "Retrain on recent applicant data from the lender before release, and do not put the model trained only on the 1994 records into production.",
             "--control-type",
@@ -299,8 +299,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "8b37639c-3b99-44ab-9958-594a5a6efd38",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "8820b3b7-6918-4e2a-b4fb-3b0ec8af976e",
             "--description",
             "Compute the population stability index of every input and of the score each month; above 0.25 the lender is alerted and the model is reviewed within 30 days.",
             "--control-type",
@@ -324,8 +324,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "3fe03c51-aba5-4ba1-86d4-62610fb9087c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "513a797b-92f2-4fa6-96ae-7153519361d1",
             "--description",
             "Track approval rate, observed bad rate at 12 months and cost-weighted error each month against the validation values, with an alert at a 20 percent relative change.",
             "--control-type",
@@ -349,8 +349,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "9a85d48a-3a63-46e3-abf7-6a41be972b43",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "cb0074a8-e912-432d-9280-a30c5bf56c98",
             "--description",
             "Report error rates and cost-weighted error by age band (under 25, 25 to 59, 60 and over) at each release and block release if a band is worse than the overall rate by more than 10 percent.",
             "--control-type",
@@ -374,8 +374,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "7112e1e6-27c8-4eb1-ada4-5013a7604459",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "a0624773-7d73-4327-83c3-c26cf12101f7",
             "--description",
             "Record the legal basis for using the 1994 records and live applicant data, agreed with the lender's data protection officer, and list the personal data each input carries.",
             "--control-type",
@@ -399,8 +399,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "2fd59a99-ade2-443d-9a2b-cde840bac30b",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "d1b655be-dfe7-4bd8-9795-52e7d8be3967",
             "--description",
             "Remove attribute 19 (telephone) as well as attributes 9, 13 and 20 from the model inputs, and document why each remaining input is needed.",
             "--control-type",
@@ -428,8 +428,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "b4ce87da-906f-4c66-ba3f-b33b02fda8a8",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "7bdd20c9-6e86-4737-8a10-2e361f83da62",
             "--description",
             "Return the four inputs that contributed most to each score as reason codes, for the lender to pass to the applicant on request.",
             "--control-type",
@@ -453,8 +453,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "b0a71cc7-9b13-4a81-8fd9-115a16868fa5",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "4b58887f-36e1-4e30-8918-fd4ddee3c6ea",
             "--description",
             "Return the four inputs that contributed most to each score as reason codes, for the lender to pass to the applicant on request.",
             "--control-type",
@@ -478,8 +478,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "6b73bccd-c528-419a-a6f4-d6b5615761ec",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "64804a58-b72a-462e-9d25-1ea42433184b",
             "--description",
             "Show the credit officer the reason codes and the score band next to each score.",
             "--control-type",
@@ -503,8 +503,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "a3baa3a9-f450-4d9b-b886-9696a5c81d42",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "b6b4341e-51c5-4532-aa97-5ca9fb2edee4",
             "--description",
             "State in the instructions for use that a refused applicant can ask for a second review by a credit officer who did not make the first decision, and that the score alone must not refuse an application.",
             "--control-type",
@@ -528,8 +528,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "4aec60b2-542b-417e-b420-a88e02fdf67e",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "5ce44fea-6402-4867-929f-1ded4a45afd3",
             "--description",
             "Add a limitations section to the instructions for use: the training data is from 1994 and in DM, the collection and the meaning of good and bad are not documented, representativeness is unknown, and code A47 is uncertain.",
             "--control-type",
@@ -557,8 +557,8 @@
             "riskforge",
             "risk",
             "accept",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
-            "9c0ab3b0-4d64-4849-8afd-62f7c8af41c7",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
+            "718685a5-444a-4d3b-bd00-aff55fd92603",
             "--rationale",
             "The creator, DOI, licence and file dates are recorded, but when, where and from whom the 1994 records were collected is not published and cannot be recovered. The gap is stated in the limitations section, and the model is retrained on recent lender data before release, so the remaining provenance gap is accepted.",
             "--by",
@@ -576,7 +576,7 @@
             "riskforge",
             "tests",
             "generate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "--project-dir",
             "$OUT/run-a/project"
           ],
@@ -589,7 +589,7 @@
           "argv": [
             "riskforge",
             "validate",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "--project-dir",
             "$OUT/run-a/project"
           ],
@@ -602,7 +602,7 @@
           "argv": [
             "riskforge",
             "export",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "-f",
             "json",
             "-o",
@@ -622,7 +622,7 @@
           "argv": [
             "riskforge",
             "export",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "-f",
             "markdown",
             "-o",
@@ -640,7 +640,7 @@
           "argv": [
             "riskforge",
             "export",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "-f",
             "pdf",
             "-o",
@@ -684,7 +684,7 @@
           "argv": [
             "riskforge",
             "export",
-            "4f9e10da-5529-40a6-84e8-144190ab742c",
+            "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
             "-f",
             "json",
             "-o",
@@ -700,7 +700,7 @@
           "log": "run-a/logs/31-export-json-again.txt"
         }
       ],
-      "system_id": "4f9e10da-5529-40a6-84e8-144190ab742c",
+      "system_id": "1499922e-00c1-4696-bf20-9c4fcb39c3c3",
       "forced_export": true,
       "gates": {
         "G1": "PASS",
@@ -718,9 +718,9 @@
         "pdf": "$OUT/run-a/export/rmf.pdf"
       },
       "digests": {
-        "json": "55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827",
-        "markdown": "55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827",
-        "pdf": "55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827"
+        "json": "954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215",
+        "markdown": "954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215",
+        "pdf": "954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215"
       }
     },
     "b": {
@@ -755,7 +755,7 @@
             "riskforge",
             "system",
             "classify",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "--confirm",
             "--project-dir",
             "$OUT/run-b/project"
@@ -769,7 +769,7 @@
           "argv": [
             "riskforge",
             "assess",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "--project-dir",
             "$OUT/run-b/project",
             "--assessor-name",
@@ -777,7 +777,7 @@
             "--assessor-role",
             "Head of Model Risk",
             "--answers",
-            "/home/user/riskforge-rel/verification/inputs/answers.yaml",
+            "/verification/inputs/answers.yaml",
             "--review-months",
             "12"
           ],
@@ -791,7 +791,7 @@
             "riskforge",
             "risk",
             "list",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "--project-dir",
             "$OUT/run-b/project"
           ],
@@ -805,8 +805,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "b5c47179-19d9-48dc-bfe4-d903c1063fa1",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "b6e11224-b360-45a5-95c5-26eb21814e81",
             "--description",
             "Remove attributes 9 (personal status and sex), 13 (age) and 20 (foreign worker) from the model inputs. Keep them in a separate table used only for bias testing.",
             "--control-type",
@@ -834,8 +834,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "b5c47179-19d9-48dc-bfe4-d903c1063fa1",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "b6e11224-b360-45a5-95c5-26eb21814e81",
             "--description",
             "Measure the association of each remaining input with sex, age band and foreign worker status on the 1000 records, and drop or bin any input with Cramer's V above 0.3.",
             "--control-type",
@@ -859,8 +859,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "61769c34-8e95-4e94-bcc6-0d381a97a649",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "d176840d-0d47-464c-be84-d18c4d9ac203",
             "--description",
             "Report record counts and the share of bad class by the sex part of attribute 9, by age band (under 25, 25 to 59, 60 and over) and by foreign worker flag, and state that married and divorced women share one code.",
             "--control-type",
@@ -884,8 +884,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "d5fd46b5-7343-41a9-a89a-2086d1d7dcb7",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "e6a48283-ec70-4821-8924-2d5e2ffc0397",
             "--description",
             "Compute demographic parity difference and equal opportunity difference by sex, age band and foreign worker flag on the hold-out set; block release if any difference is above 0.10.",
             "--control-type",
@@ -909,8 +909,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "5471d9e9-097d-41f9-a00a-a0c461f92384",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "842cefe7-90b7-4e87-919a-a994d09dabf6",
             "--description",
             "Apply the release gate on demographic parity and equal opportunity difference (above 0.10 blocks release) by sex, age band and foreign worker flag.",
             "--control-type",
@@ -934,8 +934,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "0efe8246-59db-4d04-9460-2cc51fa221a7",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "6008e557-e41d-4310-bba6-adaa95c07a14",
             "--description",
             "Report accuracy, precision, recall, calibration error and cost under the dataset's cost matrix (5 for a bad applicant scored good, 1 for the reverse) per subgroup on the hold-out set.",
             "--control-type",
@@ -959,8 +959,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "f3c80be3-3552-4df9-a1ef-1a54b7ffc05c",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "8416d328-b2e4-42c0-9ee6-1666922d757d",
             "--description",
             "Before release, test on a recent sample of the lender's own applicants with amounts converted from DM to euro, plus edge cases (extreme amount and duration) and small input perturbations; the cost-weighted error must not exceed the hold-out value by more than 10 percent.",
             "--control-type",
@@ -984,8 +984,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "94652411-c189-49d7-9986-7bc8927ae7d9",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "bb846ff9-8f4c-4b4a-b86c-23998b7a63fd",
             "--description",
             "Retrain on recent applicant data from the lender before release, and do not put the model trained only on the 1994 records into production.",
             "--control-type",
@@ -1009,8 +1009,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "94652411-c189-49d7-9986-7bc8927ae7d9",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "bb846ff9-8f4c-4b4a-b86c-23998b7a63fd",
             "--description",
             "Compute the population stability index of every input and of the score each month; above 0.25 the lender is alerted and the model is reviewed within 30 days.",
             "--control-type",
@@ -1034,8 +1034,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "0e5ab9b9-ca21-4486-8871-2738b8d822ba",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "d1497f70-8e9e-4c45-8efb-b6abdab27dbd",
             "--description",
             "Track approval rate, observed bad rate at 12 months and cost-weighted error each month against the validation values, with an alert at a 20 percent relative change.",
             "--control-type",
@@ -1059,8 +1059,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "a363ca86-a995-448f-baed-206ebce277a4",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "f71e16ee-b174-49d8-a035-46a73153bb89",
             "--description",
             "Report error rates and cost-weighted error by age band (under 25, 25 to 59, 60 and over) at each release and block release if a band is worse than the overall rate by more than 10 percent.",
             "--control-type",
@@ -1084,8 +1084,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "50bb65cd-2e0d-49f9-805e-398f00cbee4c",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "3adb07f8-14ee-4b15-8dd2-84dadb74d50c",
             "--description",
             "Record the legal basis for using the 1994 records and live applicant data, agreed with the lender's data protection officer, and list the personal data each input carries.",
             "--control-type",
@@ -1109,8 +1109,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "21bcc43e-297a-46b2-a80f-8d7ee51f8968",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "d25c7d4a-f113-4057-b0d6-4f8d52519d52",
             "--description",
             "Remove attribute 19 (telephone) as well as attributes 9, 13 and 20 from the model inputs, and document why each remaining input is needed.",
             "--control-type",
@@ -1138,8 +1138,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "57fbdef6-15ef-4dd2-a7aa-be0c3f5b15fb",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "8048e701-9b4c-495c-9fd1-a1469809bf1e",
             "--description",
             "Return the four inputs that contributed most to each score as reason codes, for the lender to pass to the applicant on request.",
             "--control-type",
@@ -1163,8 +1163,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "b8ad4b79-1987-4625-8b6b-3884783b182b",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "f84e65f8-b89e-47b1-83cf-241a32a8d7df",
             "--description",
             "Return the four inputs that contributed most to each score as reason codes, for the lender to pass to the applicant on request.",
             "--control-type",
@@ -1188,8 +1188,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "3964dc4e-0e11-4511-b276-1342b61a29f6",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "20f43581-1015-4647-a01c-ab1f918215d7",
             "--description",
             "Show the credit officer the reason codes and the score band next to each score.",
             "--control-type",
@@ -1213,8 +1213,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "ec06d83d-12ed-4209-b89f-0ba818dddeb9",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "b4801455-6210-4e53-b507-668bb1616142",
             "--description",
             "State in the instructions for use that a refused applicant can ask for a second review by a credit officer who did not make the first decision, and that the score alone must not refuse an application.",
             "--control-type",
@@ -1238,8 +1238,8 @@
             "riskforge",
             "risk",
             "mitigate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "62693ec0-988e-4860-b940-a60f4b5b59a1",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "bd94e2de-e1fa-48b2-8dc4-3e2fa3a003f6",
             "--description",
             "Add a limitations section to the instructions for use: the training data is from 1994 and in DM, the collection and the meaning of good and bad are not documented, representativeness is unknown, and code A47 is uncertain.",
             "--control-type",
@@ -1267,8 +1267,8 @@
             "riskforge",
             "risk",
             "accept",
-            "ab986153-f72e-4b33-a394-4df490505b42",
-            "451eff49-8cd7-4d58-b8b1-6937feeab950",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
+            "d0d1351b-1735-4a37-a534-0412e88255dd",
             "--rationale",
             "The creator, DOI, licence and file dates are recorded, but when, where and from whom the 1994 records were collected is not published and cannot be recovered. The gap is stated in the limitations section, and the model is retrained on recent lender data before release, so the remaining provenance gap is accepted.",
             "--by",
@@ -1286,7 +1286,7 @@
             "riskforge",
             "tests",
             "generate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "--project-dir",
             "$OUT/run-b/project"
           ],
@@ -1299,7 +1299,7 @@
           "argv": [
             "riskforge",
             "validate",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "--project-dir",
             "$OUT/run-b/project"
           ],
@@ -1312,7 +1312,7 @@
           "argv": [
             "riskforge",
             "export",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "-f",
             "json",
             "-o",
@@ -1332,7 +1332,7 @@
           "argv": [
             "riskforge",
             "export",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "-f",
             "markdown",
             "-o",
@@ -1350,7 +1350,7 @@
           "argv": [
             "riskforge",
             "export",
-            "ab986153-f72e-4b33-a394-4df490505b42",
+            "cc509609-8366-4d2a-ab4c-02f253295b00",
             "-f",
             "pdf",
             "-o",
@@ -1390,7 +1390,7 @@
           "log": "run-b/logs/30-verify-project.txt"
         }
       ],
-      "system_id": "ab986153-f72e-4b33-a394-4df490505b42",
+      "system_id": "cc509609-8366-4d2a-ab4c-02f253295b00",
       "forced_export": true,
       "gates": {
         "G1": "PASS",
@@ -1408,16 +1408,16 @@
         "pdf": "$OUT/run-b/export/rmf.pdf"
       },
       "digests": {
-        "json": "af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218",
-        "markdown": "af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218",
-        "pdf": "af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218"
+        "json": "1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf",
+        "markdown": "1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf",
+        "pdf": "1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf"
       }
     }
   },
   "baseline": {
     "file": "rmf.normalised.json",
     "same": false,
-    "first_difference": "$.cross_references[0].iso42001_refs: only in second"
+    "first_difference": "$.cross_references[10].article_ref: 'Art.50(1)' vs 'Art.10(2)(c)'"
   },
   "checks": [
     {
@@ -1438,12 +1438,12 @@
     {
       "id": "digest.recomputed.a",
       "passed": true,
-      "detail": "file 55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827, riskforge.api.content_digest 55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827"
+      "detail": "file 954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215, riskforge.api.content_digest 954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215"
     },
     {
       "id": "digest.formats.a",
       "passed": true,
-      "detail": "JSON field 55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827; printed {'json': '55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827', 'markdown': '55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827', 'pdf': '55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827'}; in Markdown text: True"
+      "detail": "JSON field 954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215; printed {'json': '954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215', 'markdown': '954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215', 'pdf': '954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215'}; in Markdown text: True"
     },
     {
       "id": "verify.api.a",
@@ -1453,12 +1453,12 @@
     {
       "id": "export.markdown.a",
       "passed": true,
-      "detail": "287 lines"
+      "detail": "288 lines"
     },
     {
       "id": "export.pdf.a",
       "passed": true,
-      "detail": "24 pages, 184876 bytes"
+      "detail": "26 pages, 113421 bytes"
     },
     {
       "id": "flow.b",
@@ -1473,12 +1473,12 @@
     {
       "id": "digest.recomputed.b",
       "passed": true,
-      "detail": "file af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218, riskforge.api.content_digest af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218"
+      "detail": "file 1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf, riskforge.api.content_digest 1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf"
     },
     {
       "id": "digest.formats.b",
       "passed": true,
-      "detail": "JSON field af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218; printed {'json': 'af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218', 'markdown': 'af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218', 'pdf': 'af9b226b9dc68b9e302b6f124ee1e5ce4b8b454ff2346088ac46a40e50a06218'}; in Markdown text: True"
+      "detail": "JSON field 1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf; printed {'json': '1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf', 'markdown': '1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf', 'pdf': '1b6314207c5330f457f0e65bc7f7a18f80618b1a7c491cc5403704c85fee7caf'}; in Markdown text: True"
     },
     {
       "id": "verify.api.b",
@@ -1488,17 +1488,17 @@
     {
       "id": "export.markdown.b",
       "passed": true,
-      "detail": "287 lines"
+      "detail": "288 lines"
     },
     {
       "id": "export.pdf.b",
       "passed": true,
-      "detail": "24 pages, 184847 bytes"
+      "detail": "26 pages, 113434 bytes"
     },
     {
       "id": "repeat.same_register",
       "passed": true,
-      "detail": "first export 55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827, second export 55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827"
+      "detail": "first export 954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215, second export 954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215"
     },
     {
       "id": "tamper.rmf_content",
@@ -1508,7 +1508,7 @@
     {
       "id": "tamper.rmf_signature",
       "passed": true,
-      "detail": "byte 92185 changed: verify --file exit 2 (expected 2); restored: exit 0 (expected 0)"
+      "detail": "byte 92297 changed: verify --file exit 2 (expected 2); restored: exit 0 (expected 0)"
     },
     {
       "id": "tamper.register",

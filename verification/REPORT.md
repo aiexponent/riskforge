@@ -162,7 +162,7 @@ The inputs are in `inputs/`. Without `--update`, nothing is written into the che
 
 ## Follow-up
 
-- **Defects.** D1 to D12 are filed against RiskForge. Fixes for all but D8 shipped in RiskForge 2.1.0 (PRD-485). D8 is deferred to 2.1.1 (PRD-516).
+- **Defects.** D1 to D12 are filed against RiskForge. Fixes for all but D8 shipped in RiskForge 2.1.0 (PRD-485). D8 was deferred to 2.1.1 (PRD-516) and is closed there, as the 2.1.1 re-run below records.
 
 ### Re-run on 2.1.0 (7 November 2026)
 
@@ -192,3 +192,17 @@ What the 2.1.0 files show for each defect:
 Usability findings 3 (`init --help` lists all 8 categories), 6 (`tests generate --help` states its rule), 7 (`risk list` has a Residual column) and 8 (the Markdown has Test Requirements and Change Log sections) were checked against the 2.1.0 install and the run's files. Findings 1, 2, 4 and 5 are documentation changes in the 2.1.0 user guide and were not re-tested here.
 
 Not redone for 2.1.0: `coverage.csv` and the coverage counts above. They are the tester's marking of the 2.0.0 file, and re-marking them is left to an independent tester.
+
+### Re-run on 2.1.1 (1 January 2027)
+
+The same inputs, unchanged, were run against riskforge 2.1.1, installed from PyPI with the hashes in `requirements.lock` (wheel `86a78054...77a0`, sdist `6f7ff382...d497`). All 22 checks passed, and `results/` now holds that run: the new baseline for later releases. The replay itself is unchanged. The run was made by the Verification workflow on the pull request that changed the lock, and the files are its artifact.
+
+What changed against the 2.1.0 run:
+
+- **D8 is closed.** The PR-004 item (personal data in training data) now cites `Art.10(2)(c)`, so the `Art.10(2)(c)` cross-reference lists two risk items where it listed one. The PR-003 item (data minimisation) still has no article reference, and that is the recorded decision: the 2.1.1 CHANGELOG says the principle is in GDPR Article 5(1)(c) and Article 10 of the EU AI Act has no equivalent.
+- **The disclosure names RiskForge v2.1.1.**
+- **Nothing else in the RMF.** The register has the same 28 items, and the gates are the same: G3 FAIL and G5 WARN, the others PASS. The export is still RMF schema 1.2.0.
+
+2.1.1 also fixes findings of a separate review of 2.1.0 (an answers file is checked before anything is written, an acceptance is withdrawn when a score rises, a planned control cannot lower the residual score). The replay needed no change for them: every command of these inputs ran and all 22 checks passed.
+
+Not redone for 2.1.1: `coverage.csv` and the coverage counts above, as for 2.1.0.

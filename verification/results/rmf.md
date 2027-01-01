@@ -2,17 +2,17 @@
 
 **Provider:** Northwind Scoring Labs (fictional)
 **Purpose:** Credit scoring of retail consumer credit applicants: a binary classifier, trained on the UCI Statlog German Credit data, scores each applicant as good or bad credit risk, and a lender's credit officer uses the score when deciding on the application.
-**Generated:** 2026-11-07
+**Generated:** 2027-01-01
 **RMF Schema Version:** 1.2.0
-**SHA-256:** `55c7cb191f3775a63d61c889c6f96d9681ef0753a813fc9916a43bc5fd344827`
+**SHA-256:** `954a0abe51e7e84f8ee91e22863dbfdf143129c88007706d453c40d2a0d45215`
 
 ---
 
 ## Assessor
 - **Name:** Mara Lindqvist
 - **Role:** Head of Model Risk
-- **Assessment Date:** 2026-11-07
-- **Review Date:** 2027-11-07
+- **Assessment Date:** 2027-01-01
+- **Review Date:** 2028-01-01
 
 ---
 
@@ -22,7 +22,7 @@
 
 - **G1 PASS:** All 8 risk dimensions have entries
 - **G2 PASS:** Article 6(2) self-classification documented
-- **G3 FAIL:** Every risk's residual score at or below the risk-appetite threshold, or accepted (14 risk(s) with a residual score above the risk-appetite threshold and not accepted: 4d19141a, 3fe03c51, 9a85d48a, a3baa3a9, 8f114d3b, 88979633, d589bef0, 7112e1e6, b4ce87da, 45d9b8c1, 6b73bccd, c582db0b, 6966164c, 8b37639c)
+- **G3 FAIL:** Every risk's residual score at or below the risk-appetite threshold, or accepted (14 risk(s) with a residual score above the risk-appetite threshold and not accepted: 8c645bc0, 513a797b, cb0074a8, b6b4341e, 88768fb8, 936df499, 0a1a4061, a0624773, 7bdd20c9, cd58ebdb, 64804a58, 578eced2, 8977c1ec, 8820b3b7)
 - **G4 PASS:** Knowledge gaps have test requirements
 - **G5 WARN:** System metadata complete (The system description has no intended\_users, inputs, outputs, deployment\_context, provider\_contact. Set them with \`riskforge system describe\`.)
 - **G6 PASS:** Assessor identity recorded
@@ -108,6 +108,7 @@
 
 **🟡 Personal data in training data not found and redacted or pseudonymised** (Score: 6 → Residual: 6)
 > Question PR-004: Has the training data been scanned for inadvertent PII inclusion, and is PII redaction/pseudonymisation applied before training? Training data containing real PII creates privacy risk. Automated PII detection tools (e.g. TraceForge) can surface this.
+> *Article refs: Art.10(2)(c)*
 
 ### Transparency
 
@@ -193,33 +194,33 @@
 
 | Risk item | Metric | Test | Threshold | Article |
 | --- | --- | --- | --- | --- |
-| `4d19141a` | demographic\_parity\_gap | Risk: Demographic bias in credit scoring outputs. Measure: Largest difference in positive-outcome rate between protected groups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `b0a71cc7` | explanation\_request\_fulfilment | Risk: Lack of explanation for credit decisions. Measure: Share of explanation requests answered with the decision logic within the set time. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `3fe03c51` | degradation\_alert\_time\_min | Risk: Production performance not monitored for degradation. Measure: Minutes from an injected performance drop to the alert. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `9a85d48a` | vulnerable\_group\_error\_gap | Risk: System errors may harm vulnerable groups disproportionately. Measure: Largest difference in error rate between vulnerable groups and other people affected. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `bfc52b79` | rights\_impact\_assessment\_coverage | Risk: No fundamental rights impact assessment before deployment. Measure: Share of deployment contexts covered by a completed fundamental rights impact assessment. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `a3baa3a9` | adverse\_decision\_rate\_gap | Risk: System may restrict access to rights under the EU Charter of Fundamental Rights. Measure: Largest difference in adverse-decision rate between groups of affected people. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `52fd5c53` | ai\_role\_notice\_coverage | Risk: Affected people not told of the AI system's role in decisions about them. Measure: Share of decisions about a person that come with a notice of the AI system's role. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `8f114d3b` | representation\_gap | Risk: Training data not audited for representation imbalance across protected groups. Measure: Largest gap between a protected group's share of the training data and its share of the people the system serves. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `88979633` | demographic\_parity\_gap | Risk: Fairness metrics not computed for each protected group. Measure: Largest difference in positive-outcome rate between protected groups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `d589bef0` | proxy\_correlation | Risk: Proxy variables may encode protected characteristics. Measure: Strongest correlation between an input feature and a protected characteristic. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `58653409` | bias\_retest\_coverage | Risk: Bias tests not repeated at each model update. Measure: Share of model updates released with a documented bias test. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `7112e1e6` | unprotected\_personal\_data\_rate | Risk: System processes personal or special category data. Measure: Share of personal data records stored or sent without the planned protection, such as encryption, access control or pseudonymisation. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `470efd58` | dpia\_coverage | Risk: No Data Protection Impact Assessment carried out. Measure: Share of processing operations covered by a completed Data Protection Impact Assessment. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `2fd59a99` | unneeded\_personal\_data\_fields | Risk: Model uses more personal data than its purpose needs. Measure: Number of personal data fields the model uses that its purpose does not need. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `1f588c48` | ai\_disclosure\_coverage | Risk: Users not told they are interacting with or assessed by an AI system. Measure: Share of interactions and assessments that tell the person an AI system is involved. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `b4ce87da` | explanation\_request\_fulfilment | Risk: No explanation of the decision logic available to affected people. Measure: Share of explanation requests answered with the decision logic within the set time. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `4aec60b2` | documented\_failure\_mode\_coverage | Risk: Documentation omits capability limitations and known failure modes. Measure: Share of failure modes found in testing that the documentation describes. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `a29fc827` | reviewer\_training\_coverage | Risk: Reviewers not trained on the system's capabilities, limitations and known biases. Measure: Share of human reviewers trained on the system's capabilities, limitations and known biases. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `45d9b8c1` | review\_time\_per\_case\_s | Risk: Review workload too high for meaningful human oversight. Measure: Median seconds a reviewer spends on each case. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `6b73bccd` | reviewer\_explanation\_coverage | Risk: System reasoning not interpretable to human reviewers. Measure: Share of outputs shown to reviewers with an explanation, confidence score or supporting evidence. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `c582db0b` | stress\_set\_accuracy | Risk: Not tested on out-of-distribution, edge-case and adversarial inputs. Measure: Accuracy on a held-out set of edge-case, out-of-distribution and perturbed inputs. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `6966164c` | subgroup\_performance\_gap | Risk: Performance metrics not documented for each demographic subgroup. Measure: Largest difference in accuracy, precision, recall or calibration between demographic subgroups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `4d9a0d99` | floor\_breach\_response\_time\_min | Risk: No performance floor below which the system is taken offline. Measure: Minutes from a breach of the performance floor to the system being taken offline. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `8b37639c` | drift\_detection\_time\_h | Risk: Drift not monitored, or no procedure to respond to it. Measure: Hours from an injected data or concept drift to its detection. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `9c0ab3b0` | dataset\_provenance\_coverage | Risk: Dataset provenance not documented. Measure: Share of training, validation and test datasets with a documented source, collection date, licence and version. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `8f5d52fb` | data\_quality\_check\_pass\_rate | Risk: Data quality not checked before training. Measure: Share of completeness, consistency and accuracy checks passed before training. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
-| `a0daef02` | retention\_schedule\_coverage | Risk: No retention and deletion schedule for training data and inference logs. Measure: Share of training data stores and inference logs covered by a retention and deletion schedule. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `8c645bc0` | demographic\_parity\_gap | Risk: Demographic bias in credit scoring outputs. Measure: Largest difference in positive-outcome rate between protected groups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `4b58887f` | explanation\_request\_fulfilment | Risk: Lack of explanation for credit decisions. Measure: Share of explanation requests answered with the decision logic within the set time. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `513a797b` | degradation\_alert\_time\_min | Risk: Production performance not monitored for degradation. Measure: Minutes from an injected performance drop to the alert. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `cb0074a8` | vulnerable\_group\_error\_gap | Risk: System errors may harm vulnerable groups disproportionately. Measure: Largest difference in error rate between vulnerable groups and other people affected. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `42f35cc5` | rights\_impact\_assessment\_coverage | Risk: No fundamental rights impact assessment before deployment. Measure: Share of deployment contexts covered by a completed fundamental rights impact assessment. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `b6b4341e` | adverse\_decision\_rate\_gap | Risk: System may restrict access to rights under the EU Charter of Fundamental Rights. Measure: Largest difference in adverse-decision rate between groups of affected people. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `d67e95e5` | ai\_role\_notice\_coverage | Risk: Affected people not told of the AI system's role in decisions about them. Measure: Share of decisions about a person that come with a notice of the AI system's role. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `88768fb8` | representation\_gap | Risk: Training data not audited for representation imbalance across protected groups. Measure: Largest gap between a protected group's share of the training data and its share of the people the system serves. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `936df499` | demographic\_parity\_gap | Risk: Fairness metrics not computed for each protected group. Measure: Largest difference in positive-outcome rate between protected groups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `0a1a4061` | proxy\_correlation | Risk: Proxy variables may encode protected characteristics. Measure: Strongest correlation between an input feature and a protected characteristic. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `817432dc` | bias\_retest\_coverage | Risk: Bias tests not repeated at each model update. Measure: Share of model updates released with a documented bias test. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `a0624773` | unprotected\_personal\_data\_rate | Risk: System processes personal or special category data. Measure: Share of personal data records stored or sent without the planned protection, such as encryption, access control or pseudonymisation. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `b2b5fbf8` | dpia\_coverage | Risk: No Data Protection Impact Assessment carried out. Measure: Share of processing operations covered by a completed Data Protection Impact Assessment. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `d1b655be` | unneeded\_personal\_data\_fields | Risk: Model uses more personal data than its purpose needs. Measure: Number of personal data fields the model uses that its purpose does not need. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `7b497395` | ai\_disclosure\_coverage | Risk: Users not told they are interacting with or assessed by an AI system. Measure: Share of interactions and assessments that tell the person an AI system is involved. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `7bdd20c9` | explanation\_request\_fulfilment | Risk: No explanation of the decision logic available to affected people. Measure: Share of explanation requests answered with the decision logic within the set time. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `5ce44fea` | documented\_failure\_mode\_coverage | Risk: Documentation omits capability limitations and known failure modes. Measure: Share of failure modes found in testing that the documentation describes. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `d0322c9c` | reviewer\_training\_coverage | Risk: Reviewers not trained on the system's capabilities, limitations and known biases. Measure: Share of human reviewers trained on the system's capabilities, limitations and known biases. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `cd58ebdb` | review\_time\_per\_case\_s | Risk: Review workload too high for meaningful human oversight. Measure: Median seconds a reviewer spends on each case. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `64804a58` | reviewer\_explanation\_coverage | Risk: System reasoning not interpretable to human reviewers. Measure: Share of outputs shown to reviewers with an explanation, confidence score or supporting evidence. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `578eced2` | stress\_set\_accuracy | Risk: Not tested on out-of-distribution, edge-case and adversarial inputs. Measure: Accuracy on a held-out set of edge-case, out-of-distribution and perturbed inputs. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `8977c1ec` | subgroup\_performance\_gap | Risk: Performance metrics not documented for each demographic subgroup. Measure: Largest difference in accuracy, precision, recall or calibration between demographic subgroups. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `5f7b373e` | floor\_breach\_response\_time\_min | Risk: No performance floor below which the system is taken offline. Measure: Minutes from a breach of the performance floor to the system being taken offline. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `8820b3b7` | drift\_detection\_time\_h | Risk: Drift not monitored, or no procedure to respond to it. Measure: Hours from an injected data or concept drift to its detection. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `718685a5` | dataset\_provenance\_coverage | Risk: Dataset provenance not documented. Measure: Share of training, validation and test datasets with a documented source, collection date, licence and version. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `5b80e8b2` | data\_quality\_check\_pass\_rate | Risk: Data quality not checked before training. Measure: Share of completeness, consistency and accuracy checks passed before training. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
+| `b8e03727` | retention\_schedule\_coverage | Risk: No retention and deletion schedule for training data and inference logs. Measure: Share of training data stores and inference logs covered by a retention and deletion schedule. Set the threshold before testing, appropriate to the intended purpose. | set by the provider before testing | Art.9(8) |
 
 ---
 
@@ -227,61 +228,61 @@
 
 | Seq | Time (UTC) | Event | Actor |
 | --- | --- | --- | --- |
-| 0 | 2026-11-07 18:32 | system.created | cli |
-| 1 | 2026-11-07 18:32 | system.classified | cli |
-| 2 | 2026-11-07 18:32 | register.created | Mara Lindqvist |
-| 3 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 4 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 5 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 6 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 7 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 8 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 9 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 10 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 11 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 12 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 13 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 14 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 15 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 16 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 17 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 18 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 19 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 20 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 21 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 22 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 23 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 24 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 25 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 26 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 27 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 28 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 29 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 30 | 2026-11-07 18:32 | risk\_item.created | Mara Lindqvist |
-| 31 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 32 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 33 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 34 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 35 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 36 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 37 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 38 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 39 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 40 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 41 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 42 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 43 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 44 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 45 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 46 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 47 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 48 | 2026-11-07 18:32 | mitigation.added | Mara Lindqvist, Head of Model Risk |
-| 49 | 2026-11-07 18:32 | risk.accepted | Mara Lindqvist, Head of Model Risk |
-| 50 | 2026-11-07 18:32 | tests.generated | cli |
-| 51 | 2026-11-07 18:32 | rmf.exported | cli |
+| 0 | 2027-01-01 07:45 | system.created | cli |
+| 1 | 2027-01-01 07:45 | system.classified | cli |
+| 2 | 2027-01-01 07:45 | register.created | Mara Lindqvist |
+| 3 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 4 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 5 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 6 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 7 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 8 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 9 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 10 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 11 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 12 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 13 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 14 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 15 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 16 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 17 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 18 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 19 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 20 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 21 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 22 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 23 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 24 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 25 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 26 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 27 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 28 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 29 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 30 | 2027-01-01 07:45 | risk\_item.created | Mara Lindqvist |
+| 31 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 32 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 33 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 34 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 35 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 36 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 37 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 38 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 39 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 40 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 41 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 42 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 43 | 2027-01-01 07:45 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 44 | 2027-01-01 07:46 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 45 | 2027-01-01 07:46 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 46 | 2027-01-01 07:46 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 47 | 2027-01-01 07:46 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 48 | 2027-01-01 07:46 | mitigation.added | Mara Lindqvist, Head of Model Risk |
+| 49 | 2027-01-01 07:46 | risk.accepted | Mara Lindqvist, Head of Model Risk |
+| 50 | 2027-01-01 07:46 | tests.generated | cli |
+| 51 | 2027-01-01 07:46 | rmf.exported | cli |
 
 ---
 
 ## Disclosure
 
-*This document was produced using RiskForge v2.1.0, question bank version 1.0.0. It represents the team's documented risk assessment and has not been reviewed by a qualified legal professional. It does not constitute legal advice under the EU AI Act or any other regulation.*
+*This document was produced using RiskForge v2.1.1, question bank version 1.0.0. It represents the team's documented risk assessment and has not been reviewed by a qualified legal professional. It does not constitute legal advice under the EU AI Act or any other regulation.*
