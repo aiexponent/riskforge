@@ -42,12 +42,16 @@ every change in the audit chain inside one unit of work.
 - `SystemEngine`: `create(system)` and `classify(system_id, category)`.
 - `RiskEngine`: `create_register`, `add_risk`, `update_risk`, `upsert_item`,
   `add_mitigation`, `accept_risk`, `set_test_requirements` and `list_risks`. Errors:
-  `RiskNotFoundError`, `AmbiguousRiskIdError`. `upsert_item` returns an `UpsertResult`
+  `RiskNotFoundError`, `AmbiguousRiskIdError`, and `PlannedControlError` when
+  `add_mitigation` gets a residual score with a `planned` mitigation. `upsert_item` returns an `UpsertResult`
   (`outcome`, `item`, `previous`, `matches`). `origin_key` and `UpsertOutcome` describe
   how a repeated assessment matches existing items.
 - `AssessEngine`: `AssessEngine()` reads the bundled question bank and patterns
   (`load_questions`, `load_patterns`, `match_patterns`). Pass a directory to read your
   own. `keyword_matches` is the rule a pattern keyword follows.
+  `plan_answers(document, dimension=None)` checks a parsed answers file without writing
+  and returns an `AnswerPlan` of `PlannedAnswer` entries, one per question, or raises
+  `AnswersError`, whose `problems` lists every fault in the document.
 - `TestDerivationEngine`: `derive(items)` returns the `TestRequirement` list that
   `RiskEngine.set_test_requirements` saves.
 - `ValidateEngine`: `run(register)` returns one `GateResult` per gate. Each has a

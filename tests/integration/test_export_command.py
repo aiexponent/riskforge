@@ -599,3 +599,43 @@ def test_a_failed_directory_flush_after_the_rename_is_an_export_target_error(
     with pytest.raises(ExportTargetError, match="could not be flushed"):
         asyncio.run(_engine(project).export(sid, "json", out, force=True))
     assert _log(project) == before
+
+
+def test_pdf_export_without_the_system_libraries_fails_in_one_line(tmp_path: Path) -> None:
+    """Finding RF10 of the 2.1.0 independent review: a missing Pango printed a traceback."""
+    from rf_testkit import NETBLOCK_DIR
+
+    project, sid = _project(tmp_path)
+    # A stand-in for WeasyPrint that fails as it does when Pango is not installed.
+    shim = tmp_path / "shim"
+    shim.mkdir()
+    (shim / "weasyprint.py").write_text(
+        "raise OSError(\"cannot load library 'libpango-1.0-0': no such file\")\n", encoding="utf-8"
+    )
+    env = {"PYTHONPATH": os.pathsep.join([str(NETBLOCK_DIR), str(shim)])}
+    log = (project / ".riskforge" / "audit.jsonl").read_bytes()
+    target = tmp_path / "rmf.pdf"
+
+    result = run_rf(
+        ["export", sid, "-f", "pdf", "-o", str(target), "--force", "--project-dir", str(project)],
+        env=env,
+    )
+
+    assert result.returncode == 1, result.output
+    assert "Traceback" not in result.output, result.output
+    assert len(result.stderr.strip().splitlines()) == 1, result.stderr
+    output = " ".join(result.output.split())
+    assert "PDF export needs the Pango, Cairo and GDK-PixBuf system libraries" in output
+    assert "cannot load library 'libpango-1.0-0'" in output
+    assert "Nothing was exported." in output
+    assert not target.exists()
+    assert [p.name for p in tmp_path.iterdir() if p.name.startswith(".riskforge-export-")] == []
+    assert (project / ".riskforge" / "audit.jsonl").read_bytes() == log
+
+    for fmt, name in (("json", "rmf.json"), ("markdown", "rmf.md")):
+        other = run_rf(
+            ["export", sid, "-f", fmt, "-o", str(tmp_path / name), "--force"]
+            + ["--project-dir", str(project)],
+            env=env,
+        )
+        assert other.returncode == 0, other.output

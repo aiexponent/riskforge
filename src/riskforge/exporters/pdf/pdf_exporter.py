@@ -7,7 +7,12 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from riskforge.exporters.base import Exporter, display_label, display_title
+from riskforge.exporters.base import (
+    Exporter,
+    ExporterUnavailableError,
+    display_label,
+    display_title,
+)
 from riskforge.models.risk import RiskDimension
 from riskforge.models.rmf import RiskManagementFile
 
@@ -98,9 +103,21 @@ class PDFExporter(Exporter):
 
             from weasyprint import CSS, HTML
         except ImportError as e:
-            raise RuntimeError(
+            raise ExporterUnavailableError(
                 "WeasyPrint is required for PDF export. "
                 "Install with: pip install riskforge  (WeasyPrint is a core dependency)"
+            ) from e
+        except OSError as e:
+            # WeasyPrint loads Pango and its companions when it is imported, and raises
+            # OSError when one is missing.
+            reason = " ".join(str(e).split())
+            if len(reason) > 160:
+                reason = f"{reason[:157]}..."
+            raise ExporterUnavailableError(
+                "PDF export needs the Pango, Cairo and GDK-PixBuf system libraries, and one "
+                f"could not be loaded ({reason}). Install them as the README describes under "
+                '"PDF export prerequisites", or export with --format json or --format '
+                "markdown, which need no system library."
             ) from e
         # No base_url: the report loads nothing by URL, so nothing resolves against one.
         return HTML(string=html_content).write_pdf(stylesheets=[CSS(string=report_css())])

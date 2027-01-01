@@ -85,7 +85,10 @@ async def test_failed_audit_append_leaves_the_register_unchanged(
 
     monkeypatch.setattr(store, "append_audit", disk_full)
     mitigation = Mitigation(
-        description="Encrypt at rest", control_type="preventive", owner="o", status="planned"
+        description="Encrypt at rest",
+        control_type="preventive",
+        owner="o",
+        status="implemented",
     )
     attempts = [
         engine.add_risk(sid, _item()),
@@ -99,3 +102,31 @@ async def test_failed_audit_append_leaves_the_register_unchanged(
         assert await store.read_register_document(sid) == before
     assert not list(tmp_path.rglob("*.pending"))
     assert (await _events(store))[-1] == "risk_item.created"
+
+
+async def test_a_planned_mitigation_with_a_residual_score_is_refused(tmp_path: Path) -> None:
+    """Finding RF03 of the 2.1.0 independent review: a planned control lowered the score."""
+    from riskforge.engine.risk import PlannedControlError
+
+    store, audit, system = await _setup(tmp_path)
+    sid = str(system.id)
+    engine = RiskEngine(store, audit)
+    await engine.create_register(sid, "A", "B")
+    item = await engine.add_risk(sid, _item(4))
+    events = await _events(store)
+    planned = Mitigation(
+        description="Encrypt at rest", control_type="preventive", owner="o", status="planned"
+    )
+    for scores in ((1, 1), (1, None), (None, 1)):
+        with pytest.raises(PlannedControlError):
+            await engine.add_mitigation(sid, str(item.id), planned, *scores)
+    stored = (await engine.list_risks(sid))[0]
+    assert stored.mitigations == []
+    assert stored.residual_risk_score == 16
+    assert await _events(store) == events
+
+    await engine.add_mitigation(sid, str(item.id), planned)
+    assert (await engine.list_risks(sid))[0].residual_risk_score == 16
+    in_place = planned.model_copy(update={"status": "implemented"})
+    await engine.add_mitigation(sid, str(item.id), in_place, 1, 2)
+    assert (await engine.list_risks(sid))[0].residual_risk_score == 2

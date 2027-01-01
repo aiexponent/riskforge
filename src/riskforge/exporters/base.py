@@ -30,6 +30,13 @@ def display_title(title: str) -> str:
     return title
 
 
+class ExporterUnavailableError(RuntimeError):
+    """An exporter cannot run on this machine, for example for want of a system library.
+
+    The message says what is missing and what to do. Nothing was written.
+    """
+
+
 class Exporter(ABC):
     """Base class for all RiskForge exporters.
 
