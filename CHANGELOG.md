@@ -6,7 +6,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 
 ## [Unreleased]
 
-## [2.1.1] - 2026-12-31
+## [2.1.1] - 2027-01-01
 
 Upgrade note: this release fixes findings of the independent review of 2.1.0, and three of the fixes are stricter than 2.1.0. `riskforge assess --answers` rejects a file with an unknown key, an unknown question id or a blank answer (exit 3, nothing written). `riskforge risk mitigate` needs `--status implemented` or `--status verified` to change a residual score. A re-assessment that raises a risk's score withdraws its acceptance, so gate G3 can fail where it passed before. An interrupted interactive `assess` exits 1. The register, audit log and export formats are unchanged: the JSON export is still RMF schema 1.2.0, and files written by 2.1.0 keep verifying.
 
