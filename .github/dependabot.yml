@@ -27,6 +27,10 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
     ignore:
+      # Typer 0.26+ breaks CLI error handling (#82). Remove when the
+      # newest-dependencies tests pass with a relaxed pyproject.toml bound.
+      - dependency-name: "typer"
+        update-types: ["version-update:semver-minor"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
